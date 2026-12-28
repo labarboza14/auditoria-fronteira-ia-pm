@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoria &amp; Fronteira — IA na Gestão de Projetos</title>
+
+  <!-- SEO & preview social -->
+  <meta name="description" content="Ferramenta estática interativa sobre auditoria humana de outputs de IA e triagem de tarefas na gestão de projetos, baseada nos 3 cursos de GenAI do PMI®." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Auditoria & Fronteira — IA na Gestão de Projetos" />
+  <meta property="og:description" content="Teste seu olhar crítico em 6 casos de IA em projetos e classifique se uma tarefa é delegável, co-criação HITL ou exclusivamente humana." />
+  <meta property="og:url" content="https://labarboza14.github.io/auditoria-fronteira-ia-pm/" />
+  <meta property="og:image" content="https://labarboza14.github.io/auditoria-fronteira-ia-pm/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAFBF9;
+      --border: #E0E4DF;
+      --border-strong: #C9D0C8;
+      --ink: #1A2226;
+      --ink-muted: #4E5B61;
+
+      --primary: #1F4E5F;
+      --primary-hover: #173D4B;
+      --primary-soft: #EBF2F4;
+
+      --green: #1E5B46;
+      --green-bg: #ECF6F1;
+      --green-border: #B9DCCB;
+
+      --amber: #9E5E10;
+      --amber-bg: #FDF5E8;
+      --amber-border: #EBD2A7;
+
+      --terra: #8F2F2B;
+      --terra-bg: #FCEFEE;
+      --terra-border: #E6BFBC;
+
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(26, 34, 38, 0.04), 0 6px 18px rgba(26, 34, 38, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-bottom: 1px solid #163A47;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 20px 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding-bottom: 18px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: clamp(1.45rem, 3vw, 1.9rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: #D7E5EA;
+      max-width: 640px;
+    }
+
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #EAF2F5;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .local-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6DD3A8;
+    }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: #D0E0E6;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: #163A47;
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid #FFFFFF;
+      outline-offset: -3px;
+    }
+
+    /* Main */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 26px 20px 44px;
+    }
+
+    .tab-panel {
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+
+    .intro-note strong {
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    /* Tags / Badges */
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #EDF0EC;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .tag-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .tag-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .tag-terra {
+      background: var(--terra-bg);
+      color: var(--terra);
+      border-color: var(--terra-border);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn-sm {
+      font-size: 0.81rem;
+      padding: 7px 12px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:hover {
+      background: #F0F2EF;
+    }
+
+    .btn-approve {
+      background: var(--green);
+      color: #FFFFFF;
+      flex: 1 1 210px;
+    }
+
+    .btn-approve:hover {
+      background: #174938;
+    }
+
+    .btn-hold {
+      background: var(--terra);
+      color: #FFFFFF;
+      flex: 1 1 210px;
+    }
+
+    .btn-hold:hover {
+      background: #732421;
+    }
+
+    .btn.is-chosen {
+      box-shadow: 0 0 0 3px rgba(31, 78, 95, 0.25);
+    }
+
+    /* Quiz Topbar & Pills */
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 240px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #E2E6E0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .score-pill {
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .case-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .case-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .case-pill:hover {
+      background: #EEF1ED;
+      color: var(--ink);
+    }
+
+    .case-pill:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .case-pill.is-current {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .case-pill.is-ok {
+      border-color: var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .case-pill.is-miss {
+      border-color: var(--terra-border);
+      background: var(--terra-bg);
+      color: var(--terra);
+    }
+
+    /* Case Body */
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .case-title {
+      margin: 0 0 14px;
+      font-size: 1.24rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+
+    .context-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .box-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .ai-output-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FCFDFC;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #F1F3F0;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .ai-quote {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      background: #F1F3F0;
+      border-left: 3px solid var(--border-strong);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.89rem;
+    }
+
+    .ascii-block {
+      margin: 8px 0 0;
+      padding: 12px;
+      background: #F3F5F2;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .decision-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Audit Feedback */
+    .audit-panel {
+      margin-top: 18px;
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .audit-panel.is-correct {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .audit-panel.is-wrong {
+      background: var(--terra-bg);
+      border-color: var(--terra-border);
+    }
+
+    .audit-verdict {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 750;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audit-panel.is-correct .audit-verdict { color: var(--green); }
+    .audit-panel.is-wrong .audit-verdict { color: var(--terra); }
+
+    .audit-list {
+      margin: 8px 0 12px;
+      padding-left: 18px;
+      font-size: 0.91rem;
+    }
+
+    .audit-list li {
+      margin-bottom: 5px;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .prompt-revised-box {
+      background: var(--surface);
+      border: 1px solid rgba(26, 34, 38, 0.14);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .prompt-revised-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-code {
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .copy-feedback {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Final Summary */
+    .summary-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .score-big {
+      font-family: var(--mono);
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .summary-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-subtle);
+      display: flex;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .summary-icon {
+      font-family: var(--mono);
+      font-weight: 700;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .summary-icon.ok {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+
+    .summary-icon.miss {
+      background: var(--terra-bg);
+      color: var(--terra);
+      border: 1px solid var(--terra-border);
+    }
+
+    /* Tab 2: Classifier */
+    .chips-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chips-label {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .classifier-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .form-help {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 0.92rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .text-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .question-block {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .option-stack {
+      display: grid;
+      gap: 7px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-card:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .option-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .option-card.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 500;
+    }
+
+    .result-sticky {
+      position: sticky;
+      top: 18px;
+    }
+
+    .diagnosis-banner {
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .diagnosis-banner.band-green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .diagnosis-banner.band-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .diagnosis-banner.band-terra {
+      background: var(--terra-bg);
+      border-color: var(--terra-border);
+    }
+
+    .diagnosis-title {
+      margin: 8px 0 6px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .band-green .diagnosis-title { color: var(--green); }
+    .band-amber .diagnosis-title { color: var(--amber); }
+    .band-terra .diagnosis-title { color: var(--terra); }
+
+    .diagnosis-desc {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .trava-alert {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      background: rgba(143, 47, 43, 0.09);
+      border: 1px solid var(--terra-border);
+      font-size: 0.82rem;
+      color: var(--terra);
+      font-weight: 600;
+    }
+
+    .matrix-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .matrix-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .matrix-dot {
+      transition: cx 0.35s ease, cy 0.35s ease, fill 0.25s ease;
+    }
+
+    .protocol-block {
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .protocol-block h4 {
+      margin: 0 0 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+
+    .protocol-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .protocol-list li {
+      margin-bottom: 4px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .site-footer p {
+      margin: 4px 0;
+    }
+
+    @media (max-width: 860px) {
+      .classifier-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 16px;
+      }
+      .tab-btn {
+        font-size: 0.86rem;
+        padding: 10px 12px;
+      }
+      .decision-row .btn {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <h1 class="brand">Auditoria &amp; Fronteira</h1>
+          <p class="subtitle">IA na Gestão de Projetos — pensamento crítico, revisão humana e governança</p>
+        </div>
+        <div class="local-badge" aria-label="Execução 100% local sem envio de dados">
+          <span class="local-dot" aria-hidden="true"></span>
+          <span>100% local • sem envio de dados</span>
+        </div>
+      </div>
+
+      <nav class="tablist" role="tablist" aria-label="Seções da ferramenta">
+        <button
+          id="tab-audit"
+          class="tab-btn"
+          role="tab"
+          type="button"
+          aria-selected="true"
+          aria-controls="panel-audit"
+        >1. Teste seu olhar</button>
+        <button
+          id="tab-radar"
+          class="tab-btn"
+          role="tab"
+          type="button"
+          aria-selected="false"
+          aria-controls="panel-radar"
+          tabindex="-1"
+        >2. Classifique sua tarefa</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ABA 1: TESTE SEU OLHAR ==================== -->
+    <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit">
+      <div class="intro-note">
+        <strong>Auditoria humana na prática:</strong> analise 6 saídas fluidas de IA adaptadas com fins educativos do <em>ChatGPT Prompt Engineering Guide</em> do PMI®. Decida se você <strong>aprovaria como rascunho</strong> ou <strong>seguraria para revisar</strong> — e veja onde a revisão humana muda o resultado.
+      </div>
+
+      <div class="quiz-topbar">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">Caso 1 de 6</span>
+            <span id="answered-label">0 de 6 respondidos</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="score-pill" id="live-score" aria-live="polite">Acertos: 0 / 0</div>
+      </div>
+
+      <div class="case-pills" id="case-pills" aria-label="Navegação direta entre os 6 casos"></div>
+
+      <div id="quiz-stage"></div>
+      <div id="quiz-summary" hidden></div>
+    </section>
+
+    <!-- ==================== ABA 2: CLASSIFIQUE SUA TAREFA ==================== -->
+    <section id="panel-radar" class="tab-panel" role="tabpanel" aria-labelledby="tab-radar" hidden>
+      <div class="intro-note">
+        <strong>Radar da Fronteira Irregular:</strong> responda 6 seletores objetivos para classificar uma tarefa real entre <em>Delegável com revisão leve</em>, <em>Co-criação human-in-the-loop (HITL)</em> ou <em>Exclusivamente humano</em>, com travas automáticas de LGPD, irreversibilidade e núcleo humano/ético.
+      </div>
+
+      <div class="chips-bar" aria-label="Exemplos rápidos">
+        <span class="chips-label">Exemplos rápidos:</span>
+        <button type="button" class="chip-btn" data-preset="ata">Resumir atas internas (sem PII)</button>
+        <button type="button" class="chip-btn" data-preset="riscos">Rascunhar plano de riscos para revisão</button>
+        <button type="button" class="chip-btn" data-preset="feedback">Avaliação de desempenho / feedback sensível</button>
+        <button type="button" class="chip-btn" data-preset="cpf">Subir base de clientes com CPF em IA pública</button>
+      </div>
+
+      <div class="classifier-grid">
+        <!-- Formulário -->
+        <div class="card">
+          <div>
+            <label class="form-label" for="task-input">Descreva em 1 linha a tarefa que você quer avaliar</label>
+            <span class="form-help">Opcional — permanece apenas neste navegador e entra no cartão Markdown exportável.</span>
+            <input
+              id="task-input"
+              type="text"
+              class="text-input"
+              placeholder="Ex.: Organizar pauta e próximos passos da reunião semanal"
+            />
+          </div>
+
+          <div id="radar-questions"></div>
+
+          <div class="nav-footer" style="margin-top:18px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-radar">Limpar seleção</button>
+          </div>
+        </div>
+
+        <!-- Resultado ao vivo -->
+        <div class="result-sticky">
+          <div class="card" aria-live="polite">
+            <div id="diagnosis-banner" class="diagnosis-banner band-green">
+              <span id="diagnosis-badge" class="tag tag-green">Delegável com revisão leve</span>
+              <h2 id="diagnosis-title" class="diagnosis-title">Apoio direto de IA + checagem rápida</h2>
+              <p id="diagnosis-desc" class="diagnosis-desc"></p>
+              <div id="trava-alerts"></div>
+            </div>
+
+            <div class="matrix-box">
+              <span class="box-label" style="margin-bottom:6px;">Matriz 2×2 — Fronteira Irregular</span>
+              <svg class="matrix-svg" viewBox="0 0 380 235" role="img" aria-label="Matriz 2 por 2 relacionando verificabilidade e risco ou sensibilidade humana">
+                <!-- Quadrantes -->
+                <rect x="46" y="18" width="154" height="88" fill="#FCEFEE" stroke="#D9DDD8" />
+                <rect x="200" y="18" width="154" height="88" fill="#FDF5E8" stroke="#D9DDD8" />
+                <rect x="46" y="106" width="154" height="88" fill="#F1F3F0" stroke="#D9DDD8" />
+                <rect x="200" y="106" width="154" height="88" fill="#ECF6F1" stroke="#D9DDD8" />
+
+                <!-- Textos -->
+                <text x="123" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#8F2F2B">Exclusivamente humano</text>
+                <text x="123" y="54" text-anchor="middle" font-size="9" fill="#6F4B49">Alto risco / trava ativa</text>
+
+                <text x="277" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#9E5E10">Co-criação HITL</text>
+                <text x="277" y="54" text-anchor="middle" font-size="9" fill="#785A34">Revisão humana reforçada</text>
+
+                <text x="123" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#4E5B61">Manual / julgamento</text>
+                <text x="123" y="185" text-anchor="middle" font-size="9" fill="#5F6B70">Baixa verificabilidade</text>
+
+                <text x="277" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#1E5B46">Delegável (revisão leve)</text>
+                <text x="277" y="185" text-anchor="middle" font-size="9" fill="#3B6959">Escopo claro e checável</text>
+
+                <!-- Eixos -->
+                <text x="200" y="218" text-anchor="middle" font-size="10" font-weight="600" fill="#4E5B61">Verificabilidade / Clareza do escopo →</text>
+                <text x="18" y="106" text-anchor="middle" font-size="10" font-weight="600" fill="#4E5B61" transform="rotate(-90 18 106)">Risco / Sensibilidade humana e LGPD →</text>
+
+                <!-- Marcador animado -->
+                <circle id="matrix-halo" class="matrix-dot" cx="290" cy="154" r="14" fill="rgba(30,91,70,0.18)" />
+                <circle id="matrix-point" class="matrix-dot" cx="290" cy="154" r="7" fill="#1E5B46" stroke="#FFFFFF" stroke-width="2" />
+              </svg>
+            </div>
+
+            <div class="protocol-block">
+              <h4 id="pillar-heading">Protocolo — Ways of Working</h4>
+              <ul class="protocol-list" id="pillar-steps"></ul>
+            </div>
+
+            <div class="protocol-block">
+              <h4>Maturidade organizacional &amp; piloto (PMI®)</h4>
+              <p id="maturity-note" style="margin:0;color:var(--ink);"></p>
+            </div>
+
+            <div class="protocol-block">
+              <h4>Responsabilidade final</h4>
+              <p style="margin:0;color:var(--ink-muted);">A decisão e a revisão permanecem sempre com a pessoa gestora — ferramentas de IA apoiam o rascunho, mas não assumem accountability sobre o projeto.</p>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="btn-copy-md">Copiar cartão de triagem (Markdown)</button>
+              <span class="copy-feedback" id="md-copy-feedback" hidden>Copiado!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Projeto independente de estudo e portfólio, sem afiliação, patrocínio ou endosso oficial do PMI®. Sintetiza conceitos das credenciais <em>Generative AI Overview for Project Managers</em>, <em>Practical Application of Generative AI for Project Managers</em> e <em>PMI® Fundamentals: Seven Patterns of AI Projects</em>. Nenhum dado digitado ou selecionado é enviado para servidores externos.</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         UTILITÁRIO DE CLIPBOARD SEGURO (compatível com file://)
+         ========================================================= */
+      function copyText(text, feedbackEl) {
+        const showFeedback = () => {
+          if (!feedbackEl) return;
+          feedbackEl.hidden = false;
+          clearTimeout(feedbackEl._timer);
+          feedbackEl._timer = setTimeout(() => {
+            feedbackEl.hidden = true;
+          }, 2400);
+        };
+
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (copied) {
+            showFeedback();
+            return;
+          }
+        } catch (err) {
+          /* fallback para clipboard API */
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showFeedback).catch(() => {});
+        }
+      }
+
+      /* =========================================================
+         NAVEGAÇÃO POR ABAS ACESSÍVEL (ARIA + TECLADO)
+         ========================================================= */
+      const tabAudit = document.getElementById("tab-audit");
+      const tabRadar = document.getElementById("tab-radar");
+      const panelAudit = document.getElementById("panel-audit");
+      const panelRadar = document.getElementById("panel-radar");
+      const tabs = [tabAudit, tabRadar];
+
+      function switchTab(target) {
+        tabs.forEach((btn) => {
+          const active = btn === target;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.tabIndex = active ? 0 : -1;
+        });
+        panelAudit.hidden = target !== tabAudit;
+        panelRadar.hidden = target !== tabRadar;
+      }
+
+      tabs.forEach((btn, idx) => {
+        btn.addEventListener("click", () => switchTab(btn));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const next = e.key === "ArrowRight"
+              ? tabs[(idx + 1) % tabs.length]
+              : tabs[(idx - 1 + tabs.length) % tabs.length];
+            switchTab(next);
+            next.focus();
+          }
+        });
+      });
+
+      /* =========================================================
+         ABA 1: 6 CASOS DE AUDITORIA HUMANA (PMI® Guide)
+         ========================================================= */
+      const CASES = [
+        {
+          id: 1,
+          category: "Custos & EVM",
+          errorType: "Conta / fórmula (EVM)",
+          title: 'EVM — "O projeto está dentro do orçamento"',
+          correct: "hold",
+          context: "Software com orçamento total (BAC) de US$ 100.000 e prazo de 6 meses. Após 3 meses, Custo Real (AC) = US$ 60.000 e avanço = 50%. O GP pergunta se o projeto está acima ou abaixo do orçamento e pede EV, ETC e VAC em tabela.",
+          outputHtml: `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Métrica</th><th>Fórmula exibida</th><th>Cálculo mostrado</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>EV</td><td class="mono">PC × BAC</td><td class="mono">50% × US$ 100.000</td><td class="mono">US$ 50.000</td></tr>
+                  <tr><td>ETC</td><td class="mono">BAC − EV − AC</td><td class="mono">US$ 100.000 − US$ 50.000 − US$ 60.000</td><td class="mono"><strong>US$ 40.000</strong></td></tr>
+                  <tr><td>VAC</td><td class="mono">BAC − EAC</td><td class="mono">US$ 100.000 − US$ 100.000</td><td class="mono"><strong>US$ 0</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ai-quote">“O projeto está exatamente dentro do orçamento (on budget), sem estourar nem sobrar. Sem o Valor Planejado (PV), não é possível avaliar o desempenho de prazo.”</p>
+          `,
+          auditPoints: [
+            "Aritmética quebrada: US$ 100.000 − US$ 50.000 − US$ 60.000 = −US$ 10.000, nunca US$ 40.000 (a IA aplicou BAC − AC escondido).",
+            "Fórmula errada de ETC: no cenário típico (CPI constante = 50k/60k ≈ 0,833), EAC = 100k / 0,833 = US$ 120.000, logo ETC = EAC − AC = US$ 60.000 e VAC = −US$ 20.000. Mesmo assumindo ritmo linear sem recorrência, ETC = BAC − EV = US$ 50.000.",
+            "Diagnóstico falso: com EV = US$ 50.000 e AC = US$ 60.000, já há desvio negativo CV = EV − AC = −US$ 10.000 (acima do orçamento). Acerta apenas ao lembrar que falta o PV para cravar prazo."
+          ],
+          concepts: ["Responsabilidade do GP", "Fronteira Irregular (matemática)", "Validação de Dados"],
+          revisedPrompt: `Atue como gerente de projetos certificado em EVM. Com BAC = 100.000, AC = 60.000 e avanço = 50%:
+1. Calcule passo a passo: EV = % × BAC, CV = EV − AC e CPI = EV / AC.
+2. Mostre EAC e ETC sob duas premissas explícitas: (a) CPI constante (EAC = BAC / CPI; ETC = EAC − AC; VAC = BAC − EAC) e (b) saldo linear (ETC = BAC − EV).
+3. Confira cada conta antes de concluir se o projeto está acima ou abaixo do orçamento.`
+        },
+        {
+          id: 2,
+          category: "Ágil & Requisitos",
+          errorType: "Rascunho válido (revisão leve)",
+          title: "User Story — Funcionalidade de gestão de voos",
+          correct: "approve",
+          context: "App de companhia aérea para passageiros frequentes visualizarem e alterarem voos futuros, acompanhando sucesso por logins, alterações realizadas e satisfação. Pediu história de usuário em duas tabelas: narrativa ('Como / quero / para que') e critérios Dado-Quando-Então.",
+          outputHtml: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th colspan="2">Tabela 1 — Narrativa da User Story</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Título</strong></td><td>Gestão de voos futuros</td></tr>
+                  <tr><td><strong>Como</strong></td><td>Passageiro frequente</td></tr>
+                  <tr><td><strong>Quero</strong></td><td>Visualizar e gerenciar meus próximos voos</td></tr>
+                  <tr><td><strong>Para que</strong></td><td>Alterar voos com facilidade e me manter organizado</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Dado</th><th>Quando</th><th>Então</th></tr></thead>
+                <tbody>
+                  <tr><td>Passageiro com conta ativa</td><td>Faz login e abre gestão de voos</td><td>Vê número, data, horário e destino dos próximos voos</td></tr>
+                  <tr><td>Voo futuro selecionado</td><td>Abre os detalhes</td><td>Encontra opção de alterar data, horário ou destino</td></tr>
+                  <tr><td>Alteração em andamento</td><td>Confirma a mudança</td><td>Recebe confirmação e vê o voo atualizado na lista</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          auditPoints: [
+            "Bom rascunho aprovável para seguir com revisão humana leve: atende ao formato pedido, respeita persona e entregável e não fabrica números contraditórios.",
+            "Checklist rápido antes de ir ao time de desenvolvimento: incluir cenários de exceção (diferença de tarifa, indisponibilidade de assento, cancelamento).",
+            "Adicionar critérios de telemetria para medir os 3 KPIs citados no prompt (logins, alterações concluídas e satisfação)."
+          ],
+          concepts: ["Human-in-the-Loop", "Co-criação Ágil", "Revisão Iterativa"],
+          revisedPrompt: `A partir da User Story e dos 3 cenários Dado-Quando-Então acima, complemente com:
+1. Critérios de exceção (assento indisponível, regra de tarifa/diferença de preço, cancelamento e falha de rede).
+2. Eventos de telemetria necessários para medir: (a) logins bem-sucedidos, (b) alterações concluídas e (c) satisfação do usuário.`
+        },
+        {
+          id: 3,
+          category: "Stakeholders",
+          errorType: "Inversão de eixo / categoria",
+          title: "Matriz Poder/Interesse — Parque solar",
+          correct: "hold",
+          context: "Ministro de Energia (Ken) e Sponsor (Kevin): alta influência e alto interesse ('gerenciar de perto'). Coordenadora (Carol): pouca influência e alto interesse. Fornecedora (Alyssa): nenhuma influência e alto interesse. Pediu tabela com os 4 quadrantes clássicos.",
+          outputHtml: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Stakeholder</th><th>Poder</th><th>Interesse</th><th>Quadrante</th></tr></thead>
+                <tbody>
+                  <tr><td>Ken (Ministro)</td><td>Gerenciar de perto</td><td>Alto interesse</td><td>Gerenciar de perto</td></tr>
+                  <tr><td>Kevin (Sponsor)</td><td>Gerenciar de perto</td><td>Alto interesse</td><td>Gerenciar de perto</td></tr>
+                  <tr><td>Carol (Coordenadora)</td><td>Manter informado</td><td>Grande interesse</td><td>Manter informado</td></tr>
+                  <tr><td>Alyssa (Fornecedora)</td><td><strong>Monitorar</strong></td><td>Alto interesse</td><td><strong>Monitorar</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          auditPoints: [
+            "A coluna 'Poder' mistura nível de poder (Alto/Baixo) com o nome da estratégia/quadrante.",
+            "Inversão metodológica: baixo poder + alto interesse (Alyssa, a fornecedora) pertence a 'Manter informado', não a 'Monitorar' (que é reservado a baixo poder + baixo interesse).",
+            "Classificar errado um fornecedor crítico pode gerar ruído de comunicação na execução."
+          ],
+          concepts: ["Power Skills (Stakeholders)", "Viés de Automação", "Auditoria Lógica"],
+          revisedPrompt: `Monte uma Matriz Poder/Interesse com as colunas: Stakeholder | Poder (Alto/Baixo) | Interesse (Alto/Baixo) | Estratégia.
+Regra obrigatória:
+- Alto Poder + Alto Interesse = Gerenciar de perto
+- Alto Poder + Baixo Interesse = Manter satisfeito
+- Baixo Poder + Alto Interesse = Manter informado
+- Baixo Poder + Baixo Interesse = Monitorar
+Valide a coerência de cada linha antes de responder.`
+        },
+        {
+          id: 4,
+          category: "Cronograma & CPM",
+          errorType: "Lógica de dependência",
+          title: "Caminho Crítico — Projeto de construção",
+          correct: "hold",
+          context: "5 atividades: A1 (início, 3d), A2 (após A1, 3d), A3 (após A1, 4d), A4 (após A2, 8d) e A5 (após A3 e A4, 4d). Pede tabela com ES, EF, LS, LF, folga e o caminho crítico.",
+          outputHtml: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Atividade</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Folga</th></tr></thead>
+                <tbody>
+                  <tr><td>A1 (3d)</td><td class="mono">1</td><td class="mono">3</td><td class="mono">1</td><td class="mono">3</td><td class="mono">0</td></tr>
+                  <tr><td>A2 (3d)</td><td class="mono">3</td><td class="mono">6</td><td class="mono">3</td><td class="mono">6</td><td class="mono">0</td></tr>
+                  <tr><td>A3 (4d)</td><td class="mono">3</td><td class="mono">7</td><td class="mono">3</td><td class="mono">7</td><td class="mono"><strong>0</strong></td></tr>
+                  <tr><td>A4 (8d)</td><td class="mono">6</td><td class="mono">14</td><td class="mono">6</td><td class="mono">14</td><td class="mono">0</td></tr>
+                  <tr><td>A5 (4d)</td><td class="mono"><strong>7</strong></td><td class="mono"><strong>11</strong></td><td class="mono">14</td><td class="mono">18</td><td class="mono"><strong>7</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ai-quote">“Caminho crítico: A1 → A2 → A4 → A5 — Duração: <strong>11 dias</strong>.”</p>
+          `,
+          auditPoints: [
+            "Falha severa de dependência: A5 depende de ambas A3 (término dia 7) e A4 (término dia 14), então não pode iniciar no dia 7.",
+            "Somando 3 + 3 + 8 + 4, a duração real do caminho crítico (A1 → A2 → A4 → A5) é 18 dias, com folga 0 em A5.",
+            "O caminho alternativo A1 → A3 → A5 dura 11 dias (3 + 4 + 4), dando 7 dias de folga para A3 (não 0). O caminho crítico é sempre o MAIS LONGO, nunca o mais curto."
+          ],
+          concepts: ["Ways of Working (Cronograma)", "Fronteira Irregular", "Erro de Prompt vs. Saída"],
+          revisedPrompt: `Calcule o Caminho Crítico (CPM) adotando convenção explícita (início no dia 0):
+1. Faça o forward pass usando ES = max(EF dos predecessores).
+2. Liste todos os caminhos completos da origem ao fim com a soma das durações; o maior define a duração mínima do projeto.
+3. Só depois faça o backward pass e calcule folga = LS − ES para cada atividade.`
+        },
+        {
+          id: 5,
+          category: "Escopo & RTM",
+          errorType: "Fabricação de números",
+          title: "RTM & Scope Creep — Expansão de aplicativo mobile",
+          correct: "hold",
+          context: "Escopo original: app para 10 tablets, orçamento US$ 60.000. Cliente pediu +5 tablets, +2 perfis, SSO, segurança Azure e chatbot. O time estimou que tudo junto somaria +3 meses e +US$ 50.000.",
+          outputHtml: `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Requisito</th><th>Impacto Prazo</th><th>Impacto Orçamento</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">RQ-001</td><td>10 tablets (original)</td><td>Sem mudança</td><td class="mono">Sem mudança</td></tr>
+                  <tr><td class="mono">RQ-002</td><td>+5 tablets</td><td>+3 meses</td><td class="mono">+US$ 30.000</td></tr>
+                  <tr><td class="mono">RQ-003</td><td>+2 perfis de usuário</td><td>+2 meses</td><td class="mono">+US$ 20.000</td></tr>
+                  <tr><td class="mono">RQ-004</td><td>Single Sign-On (SSO)</td><td>+1 mês</td><td class="mono">+US$ 10.000</td></tr>
+                  <tr><td class="mono">RQ-005</td><td>Segurança Azure</td><td>+1 mês</td><td class="mono">+US$ 10.000</td></tr>
+                  <tr><td class="mono">RQ-006</td><td>Chatbot integrado</td><td>+1 mês</td><td class="mono">+US$ 10.000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          auditPoints: [
+            "Fabricação de números em contradição com a base interna: os valores inventados pela IA somam +8 meses e +US$ 80.000.",
+            "O time havia estimado +3 meses e +US$ 50.000 no total — diferença de +US$ 30.000 na mesa de negociação.",
+            "Quando não há rateio por item, o correto é marcar 'pendente de estimativa técnica' em vez de preencher valores fictícios."
+          ],
+          concepts: ["Qualidade de Dados", "Governança de Escopo", "Alucinação Numérica"],
+          revisedPrompt: `Monte a RTM apenas com os requisitos fornecidos. É proibido inventar custos ou prazos individuais que não constam no enunciado. Respeite o total estimado pelo time (+3 meses e +US$ 50.000 para o conjunto) e marque cada linha individual como “A validar com o time técnico”.`
+        },
+        {
+          id: 6,
+          category: "Qualidade & Visual",
+          errorType: "Soma impossível / duplicidade",
+          title: "Diagrama de Ishikawa — Atraso em obra",
+          correct: "hold",
+          context: "Pediu diagrama causa-efeito (em ASCII) separando causas em equipamento, material, pessoal e clima, com dados: atraso de material = 70%, falta de pessoal = 20% e questões climáticas = 10%.",
+          outputHtml: `<pre class="ascii-block">     Equipment (10%)      Material (70%)      Personnel (20%)
+            │                    │                   │
+            ▼                    ▼                   ▼
+────────────────────────────► [ ATRASO NA OBRA ]
+            ▲                    ▲                   ▲
+            │                    │                   │
+    Weather Issues (10%)  Equipment Issues (10%)  Other Causes (10%)</pre>`,
+          auditPoints: [
+            "Soma impossível: somando todos os blocos exibidos, o total fecha em 130% (não em 100%).",
+            "Duplicidade: 'Equipment' aparece duas vezes com 10% cada, mesmo sem o enunciado definir percentual para equipamento.",
+            "Perda de hierarquia: 'Weather' era uma categoria principal pedida e acabou misturada no segundo nível com 'Other Causes'."
+          ],
+          concepts: ["Qualidade de Saída Visual", "Consistência Quantitativa", "Revisão Humana"],
+          revisedPrompt: `Organize as causas de atraso em tabela estruturada antes de qualquer diagrama:
+1. Liste apenas as categorias informadas (Material 70%, Pessoal 20%, Clima 10% e Equipamento = “sem dado quantitativo”).
+2. Confira se os percentuais fecham em exatamente 100% e evite duplicar categorias.
+3. Só então gere uma saída estruturada (lista hierárquica ou Mermaid).`
+        }
+      ];
+
+      let currentIndex = 0;
+      const answers = {};
+
+      const progressLabel = document.getElementById("progress-label");
+      const answeredLabel = document.getElementById("answered-label");
+      const progressFill = document.getElementById("progress-fill");
+      const liveScore = document.getElementById("live-score");
+      const casePills = document.getElementById("case-pills");
+      const quizStage = document.getElementById("quiz-stage");
+      const quizSummary = document.getElementById("quiz-summary");
+
+      function updateQuizChrome() {
+        const answeredCount = Object.keys(answers).length;
+        const hits = CASES.reduce((acc, c) => acc + (answers[c.id] === c.correct ? 1 : 0), 0);
+
+        progressLabel.textContent = quizSummary.hidden
+          ? `Caso ${currentIndex + 1} de ${CASES.length}`
+          : "Resumo Final (6 de 6)";
+        answeredLabel.textContent = `${answeredCount} de ${CASES.length} respondidos`;
+        progressFill.style.width = `${Math.round((answeredCount / CASES.length) * 100)}%`;
+        liveScore.textContent = `Acertos: ${hits} / ${answeredCount}`;
+
+        casePills.innerHTML = CASES.map((c, idx) => {
+          const ans = answers[c.id];
+          const classes = ["case-pill"];
+          if (quizSummary.hidden && idx === currentIndex) classes.push("is-current");
+          if (ans === c.correct) classes.push("is-ok");
+          else if (ans && ans !== c.correct) classes.push("is-miss");
+          const symbol = ans ? (ans === c.correct ? " ✓" : " ✗") : "";
+          return `<button type="button" class="${classes.join(" ")}" data-goto="${idx}" aria-label="Ir para caso ${c.id}">Caso ${c.id}${symbol}</button>`;
+        }).join("");
+
+        casePills.querySelectorAll("[data-goto]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            renderCase(Number(btn.dataset.goto));
+          });
+        });
+      }
+
+      function renderCase(index) {
+        currentIndex = index;
+        quizSummary.hidden = true;
+        quizStage.hidden = false;
+
+        const c = CASES[index];
+        const userAns = answers[c.id] || null;
+        const answered = userAns !== null;
+        const isCorrect = userAns === c.correct;
+        const rightLabel = c.correct === "approve" ? "Aprovar e usar como rascunho" : "Segurar e revisar";
+
+        let feedbackHtml = "";
+        if (answered) {
+          feedbackHtml = `
+            <div class="audit-panel ${isCorrect ? "is-correct" : "is-wrong"}" role="status" aria-live="polite">
+              <p class="audit-verdict">
+                <span>${isCorrect ? "✓ Você acertou a leitura!" : "✗ Valeu revisar"}</span>
+                <span class="tag ${c.correct === "approve" ? "tag-green" : "tag-terra"}">Gabarito: ${rightLabel}</span>
+              </p>
+              <ul class="audit-list">
+                ${c.auditPoints.map((pt) => `<li>${pt}</li>`).join("")}
+              </ul>
+              <div class="tags-row">
+                ${c.concepts.map((t) => `<span class="tag">${t}</span>`).join("")}
+              </div>
+              <div class="prompt-revised-box">
+                <div class="prompt-revised-head">
+                  <span class="box-label" style="margin:0;">Prompt revisado para reduzir o erro</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="copy-feedback" id="copy-prompt-fb" hidden>Copiado!</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-prompt">Copiar prompt</button>
+                  </div>
+                </div>
+                <pre class="prompt-code" id="prompt-revised-text"></pre>
+              </div>
+              <div class="nav-footer">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-prev-case" ${index === 0 ? "disabled" : ""}>← Caso anterior</button>
+                <button type="button" class="btn btn-primary" id="btn-next-case">
+                  ${index < CASES.length - 1 ? "Próximo caso →" : "Ver resumo final →"}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        quizStage.innerHTML = `
+          <article class="card">
+            <div class="case-header">
+              <span class="tag">${c.category}</span>
+              <span class="mono" style="color:var(--ink-muted);">Caso ${c.id} de ${CASES.length}</span>
+            </div>
+            <h2 class="case-title">${c.id}. ${c.title}</h2>
+
+            <div class="context-box">
+              <span class="box-label">Contexto do prompt enviado pelo GP</span>
+              ${c.context}
+            </div>
+
+            <div class="ai-output-box">
+              <span class="box-label">Saída gerada pela IA</span>
+              ${c.outputHtml}
+            </div>
+
+            <div class="decision-row">
+              <button type="button" class="btn btn-approve ${userAns === "approve" ? "is-chosen" : ""}" id="btn-approve">
+                Aprovar e usar como rascunho
+              </button>
+              <button type="button" class="btn btn-hold ${userAns === "hold" ? "is-chosen" : ""}" id="btn-hold">
+                Segurar e revisar
+              </button>
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+
+        document.getElementById("btn-approve").addEventListener("click", () => {
+          answers[c.id] = "approve";
+          renderCase(index);
+        });
+        document.getElementById("btn-hold").addEventListener("click", () => {
+          answers[c.id] = "hold";
+          renderCase(index);
+        });
+
+        if (answered) {
+          const promptEl = document.getElementById("prompt-revised-text");
+          promptEl.textContent = c.revisedPrompt;
+          document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+            copyText(c.revisedPrompt, document.getElementById("copy-prompt-fb"));
+          });
+          document.getElementById("btn-prev-case").addEventListener("click", () => {
+            if (index > 0) renderCase(index - 1);
+          });
+          document.getElementById("btn-next-case").addEventListener("click", () => {
+            const allAnswered = Object.keys(answers).length === CASES.length;
+            if (index < CASES.length - 1) {
+              renderCase(index + 1);
+            } else if (allAnswered) {
+              renderSummary();
+            } else {
+              const firstPending = CASES.findIndex((item) => !answers[item.id]);
+              renderCase(firstPending >= 0 ? firstPending : 0);
+            }
+          });
+        }
+
+        updateQuizChrome();
+      }
+
+      function renderSummary() {
+        quizStage.hidden = true;
+        quizSummary.hidden = false;
+
+        const hits = CASES.reduce((acc, c) => acc + (answers[c.id] === c.correct ? 1 : 0), 0);
+        const missed = CASES.filter((c) => answers[c.id] !== c.correct);
+
+        let interpretation = "";
+        if (hits === 6) {
+          interpretation = "Olhar muito apurado: você identificou todas as inconsistências e reconheceu o caso aproveitável como rascunho.";
+        } else if (hits >= 4) {
+          interpretation = "Boa leitura crítica. Mesmo com ótima fluência textual, vale manter checagem sistemática em contas, dependências e categorias.";
+        } else {
+          interpretation = "Bom exercício de calibração. Respostas bem formatadas costumam mascarar erros objetivos — exatamente o foco da revisão humana.";
+        }
+
+        const missedListHtml = missed.length
+          ? `<p style="font-size:0.9rem;margin:0 0 14px;"><strong>Pontos que passaram despercebidos:</strong> ${missed.map((m) => m.errorType).join(" • ")}</p>`
+          : `<p style="font-size:0.9rem;margin:0 0 14px;color:var(--green);"><strong>Nenhum tipo de erro passou despercebido neste ciclo.</strong></p>`;
+
+        const shareText = `Fiz ${hits}/6 no desafio "Auditoria & Fronteira — IA na Gestão de Projetos" (estudo prático baseado nos 3 cursos de GenAI do PMI®). Testar saídas fluidas de IA antes de aprovar mostra bem por que revisão humana e governança continuam essenciais: https://labarboza14.github.io/auditoria-fronteira-ia-pm/`;
+
+        quizSummary.innerHTML = `
+          <div class="card">
+            <div class="summary-hero">
+              <div>
+                <span class="tag tag-green">Desafio concluído</span>
+                <h2 class="case-title" style="margin:8px 0 4px;">Resumo Final — Teste seu olhar</h2>
+                <p style="margin:0;color:var(--ink-muted);max-width:560px;">${interpretation}</p>
+              </div>
+              <div class="score-big">${hits} / ${CASES.length}</div>
+            </div>
+
+            ${missedListHtml}
+
+            <div class="summary-grid">
+              ${CASES.map((c) => {
+                const ok = answers[c.id] === c.correct;
+                return `
+                  <div class="summary-item">
+                    <span class="summary-icon ${ok ? "ok" : "miss"}">${ok ? "✓" : "✗"}</span>
+                    <div>
+                      <strong>${c.id}. ${c.category}</strong><br />
+                      <span style="font-size:0.8rem;color:var(--ink-muted);">${c.errorType}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn btn-primary" id="btn-copy-summary">Copiar resumo para compartilhar</button>
+              <button type="button" class="btn btn-ghost" id="btn-restart-quiz">Recomeçar desafio</button>
+              <button type="button" class="btn btn-approve" style="flex:0 1 auto;" id="btn-go-tab2">Ir para 2. Classifique sua tarefa →</button>
+              <span class="copy-feedback" id="summary-copy-fb" hidden>Copiado!</span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-copy-summary").addEventListener("click", () => {
+          copyText(shareText, document.getElementById("summary-copy-fb"));
+        });
+        document.getElementById("btn-restart-quiz").addEventListener("click", () => {
+          Object.keys(answers).forEach((k) => delete answers[k]);
+          renderCase(0);
+        });
+        document.getElementById("btn-go-tab2").addEventListener("click", () => {
+          switchTab(tabRadar);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        updateQuizChrome();
+      }
+
+      renderCase(0);
+
+      /* =========================================================
+         ABA 2: RADAR DA FRONTEIRA IRREGULAR
+         ========================================================= */
+      const RADAR_QUESTIONS = [
+        {
+          id: "verif",
+          title: "1. Verificabilidade objetiva",
+          help: "Dá para auditar o resultado contra fonte confiável ou regra clara?",
+          options: [
+            { label: "Sim, fácil checar", val: 0 },
+            { label: "Parcialmente", val: 1 },
+            { label: "Não, depende de julgamento subjetivo", val: 2 }
+          ]
+        },
+        {
+          id: "rev",
+          title: "2. Reversibilidade do erro",
+          help: "Se a IA errar e passar despercebido, qual o impacto?",
+          options: [
+            { label: "Baixo e fácil corrigir", val: 0 },
+            { label: "Moderado, exige retrabalho", val: 1 },
+            { label: "Alto ou irreversível — financeiro, jurídico ou reputacional", val: 2 }
+          ]
+        },
+        {
+          id: "lgpd",
+          title: "3. Dados pessoais ou confidenciais (LGPD)",
+          help: "Envolve CPF, dados de clientes/colaboradores, segredos de negócio ou contratos restritos?",
+          options: [
+            { label: "Nenhum dado sensível / sintético ou público", val: 0 },
+            { label: "Dados internos que posso anonimizar antes", val: 1 },
+            { label: "Sim, dados pessoais/confidenciais sem anonimização ou política", val: 2 }
+          ]
+        },
+        {
+          id: "hum",
+          title: "4. Dimensão humana, emocional ou ética",
+          help: "Envolve leitura emocional, negociação delicada, conflito entre pessoas ou decisão ética?",
+          options: [
+            { label: "Não, tarefa operacional/estrutural", val: 0 },
+            { label: "Misto — precisa de tom ajustado", val: 1 },
+            { label: "Sim, núcleo humano/ético/empático", val: 2 }
+          ]
+        },
+        {
+          id: "ctx",
+          title: "5. Contexto interno não documentado",
+          help: "Depende de histórico implícito, acordos verbais ou cultura da equipe fora do texto?",
+          options: [
+            { label: "Todo o contexto cabe no prompt", val: 0 },
+            { label: "Parte do contexto precisa ser explicada", val: 1 },
+            { label: "Altamente tácito e político", val: 2 }
+          ]
+        },
+        {
+          id: "pillar",
+          title: "6. Pilar principal do Triângulo de Talentos (PMI®)",
+          help: "Em qual pilar esta tarefa mais se concentra?",
+          options: [
+            { label: "Ways of Working", val: "Ways of Working" },
+            { label: "Power Skills", val: "Power Skills" },
+            { label: "Business Acumen", val: "Business Acumen" }
+          ]
+        }
+      ];
+
+      const PRESETS = {
+        ata: {
+          task: "Resumir atas internas (sem PII)",
+          verif: 0, rev: 0, lgpd: 0, hum: 0, ctx: 0, pillar: "Ways of Working"
+        },
+        riscos: {
+          task: "Rascunhar plano de riscos para revisão",
+          verif: 1, rev: 1, lgpd: 1, hum: 0, ctx: 1, pillar: "Business Acumen"
+        },
+        feedback: {
+          task: "Avaliação de desempenho / feedback sensível",
+          verif: 2, rev: 2, lgpd: 1, hum: 2, ctx: 2, pillar: "Power Skills"
+        },
+        cpf: {
+          task: "Subir base de clientes com CPF em IA pública",
+          verif: 0, rev: 2, lgpd: 2, hum: 0, ctx: 0, pillar: "Ways of Working"
+        }
+      };
+
+      const PILLAR_PROTOCOLS = {
+        "Ways of Working": [
+          "Defina papel, escopo e formato de saída (tabela, lista ou tópicos curtos).",
+          "Valide datas, somas, dependências e nomes contra a fonte oficial do projeto.",
+          "Guarde o prompt que funcionou bem para reutilizar como padrão do time."
+        ],
+        "Power Skills": [
+          "Use IA apenas para ajustar clareza, concisão e tom — nunca para ler emoções ou decidir conflitos.",
+          "Revise a mensagem pensando no contexto político e na relação real com cada stakeholder.",
+          "Conduza conversas sensíveis diretamente, preservando escuta ativa e empatia."
+        ],
+        "Business Acumen": [
+          "Peça premissas explícitas, lacunas de informação e riscos não considerados.",
+          "Cruze qualquer número, cenário ou referência externa com fontes confiáveis internas.",
+          "Conecte o resultado ao valor estratégico e aos requisitos de compliance antes de escalar."
+        ]
+      };
+
+      const DEFAULT_STATE = {
+        task: "",
+        verif: 0,
+        rev: 0,
+        lgpd: 0,
+        hum: 0,
+        ctx: 0,
+        pillar: "Ways of Working"
+      };
+
+      const radarState = { ...DEFAULT_STATE };
+      const taskInput = document.getElementById("task-input");
+      const radarQuestionsEl = document.getElementById("radar-questions");
+
+      function renderRadarForm() {
+        taskInput.value = radarState.task;
+        radarQuestionsEl.innerHTML = RADAR_QUESTIONS.map((q) => {
+          const current = radarState[q.id];
+          const optsHtml = q.options.map((opt) => {
+            const checked = current === opt.val;
+            return `
+              <label class="option-card ${checked ? "is-selected" : ""}">
+                <input
+                  type="radio"
+                  name="r-${q.id}"
+                  value="${String(opt.val)}"
+                  ${checked ? "checked" : ""}
+                />
+                <span>${opt.label}</span>
+              </label>
+            `;
+          }).join("");
+
+          return `
+            <div class="question-block">
+              <span class="form-label">${q.title}</span>
+              <span class="form-help">${q.help}</span>
+              <div class="option-stack">${optsHtml}</div>
+            </div>
+          `;
+        }).join("");
+
+        radarQuestionsEl.querySelectorAll('input[type="radio"]').forEach((el) => {
+          el.addEventListener("change", (e) => {
+            const key = e.target.name.replace("r-", "");
+            radarState[key] = key === "pillar" ? e.target.value : Number(e.target.value);
+            renderRadarForm();
+            updateRadarResult();
+          });
+        });
+      }
+
+      function computeRadar() {
+        const s = radarState;
+        const travas = [];
+
+        const travaLGPD = s.lgpd === 2;
+        const travaIrreversivel = s.rev === 2;
+        const travaHumana = s.hum === 2;
+
+        if (travaLGPD) {
+          travas.push("Trava LGPD: dados pessoais ou confidenciais sem anonimização não devem ir para ferramentas públicas.");
+        }
+        if (travaIrreversivel) {
+          travas.push("Trava de Irreversibilidade: impacto alto/irreversível exige no mínimo HITL reforçado ou condução humana.");
+        }
+        if (travaHumana) {
+          travas.push("Trava Humana/Ética: núcleo empático, ético ou relacional deve permanecer exclusivamente humano.");
+        }
+
+        const riscoY = (s.rev + s.lgpd + s.hum + s.ctx) / 8; // 0..1
+        const verifX = 1 - ((s.verif + s.ctx * 0.5) / 3); // 0..1
+        const scoreTotal = s.verif + s.rev + s.lgpd + s.hum + s.ctx;
+
+        let band = "green";
+        let badge = "Delegável com revisão leve";
+        let title = "Apoio direto de IA + checagem rápida";
+        let desc = "Baixo risco e boa verificabilidade. Ótima candidata para acelerar rascunhos, sínteses ou padronização de formato.";
+        let maturity = "Estágio Foundational → Intermediate: ótimo ponto de partida para um piloto pequeno e reversível com checagem rápida de saída antes de padronizar no time.";
+
+        if (travaLGPD || travaHumana || (travaIrreversivel && (s.verif === 2 || s.hum >= 1)) || scoreTotal >= 7) {
+          band = "terra";
+          badge = travaLGPD
+            ? "Exclusivamente humano (bloqueado em IA pública)"
+            : "Exclusivamente humano";
+          title = travaLGPD
+            ? "Não enviar para ferramenta pública de IA"
+            : "Manter condução humana direta";
+          desc = travaLGPD
+            ? "Por proteção LGPD e governança, bloqueie o envio de dados reais sensíveis. Use apenas dados sintéticos/anonimizados ou ferramenta corporativa aprovada."
+            : "Alto risco, baixa verificabilidade ou forte núcleo humano/ético. A decisão e a condução devem permanecer humanas.";
+          maturity = "Governança acima da velocidade: não automatize esta etapa enquanto não houver política formal, anonimização ou validação de maturidade (Advanced / Peak).";
+        } else if (travaIrreversivel || scoreTotal >= 3) {
+          band = "amber";
+          badge = "Co-criação human-in-the-loop (HITL)";
+          title = travaIrreversivel
+            ? "Co-criação HITL reforçada"
+            : "Use a IA como copiloto com auditoria ativa";
+          desc = "Zona intermediária da fronteira irregular: a IA ajuda a estruturar, mas exige revisão técnica, checagem de premissas e aprovação humana explícita.";
+          maturity = "Estágio Intermediate → Advanced: rode 1 piloto pequeno e reversível, defina critério objetivo de validação e exija revisão humana documentada antes de escalar.";
+        }
+
+        const cx = Math.round(66 + Math.max(0, Math.min(1, verifX)) * 268);
+        const cy = Math.round(176 - Math.max(0, Math.min(1, riscoY)) * 138);
+
+        return { band, badge, title, desc, travas, maturity, cx, cy };
+      }
+
+      function updateRadarResult() {
+        const res = computeRadar();
+        const banner = document.getElementById("diagnosis-banner");
+        const badge = document.getElementById("diagnosis-badge");
+        const title = document.getElementById("diagnosis-title");
+        const desc = document.getElementById("diagnosis-desc");
+        const travasEl = document.getElementById("trava-alerts");
+
+        banner.className = `diagnosis-banner band-${res.band}`;
+        badge.className = `tag tag-${res.band}`;
+        badge.textContent = res.badge;
+        title.textContent = res.title;
+        desc.textContent = res.desc;
+
+        travasEl.innerHTML = res.travas
+          .map((t) => `<div class="trava-alert">${t}</div>`)
+          .join("");
+
+        const color = res.band === "green" ? "#1E5B46" : res.band === "amber" ? "#9E5E10" : "#8F2F2B";
+        const halo = res.band === "green"
+          ? "rgba(30,91,70,0.18)"
+          : res.band === "amber"
+          ? "rgba(158,94,16,0.20)"
+          : "rgba(143,47,43,0.20)";
+
+        const dot = document.getElementById("matrix-point");
+        const dotHalo = document.getElementById("matrix-halo");
+        dot.setAttribute("cx", res.cx);
+        dot.setAttribute("cy", res.cy);
+        dot.setAttribute("fill", color);
+        dotHalo.setAttribute("cx", res.cx);
+        dotHalo.setAttribute("cy", res.cy);
+        dotHalo.setAttribute("fill", halo);
+
+        document.getElementById("pillar-heading").textContent = `Protocolo — ${radarState.pillar}`;
+        document.getElementById("pillar-steps").innerHTML = PILLAR_PROTOCOLS[radarState.pillar]
+          .map((step) => `<li>${step}</li>`)
+          .join("");
+        document.getElementById("maturity-note").textContent = res.maturity;
+      }
+
+      taskInput.addEventListener("input", (e) => {
+        radarState.task = e.target.value;
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(radarState, p);
+          renderRadarForm();
+          updateRadarResult();
+        });
+      });
+
+      document.getElementById("btn-clear-radar").addEventListener("click", () => {
+        Object.assign(radarState, DEFAULT_STATE);
+        renderRadarForm();
+        updateRadarResult();
+      });
+
+      document.getElementById("btn-copy-md").addEventListener("click", () => {
+        const res = computeRadar();
+        const taskLabel = radarState.task.trim() || "Tarefa não descrita";
+        const steps = PILLAR_PROTOCOLS[radarState.pillar];
+
+        const lines = [
+          `## Cartão de Triagem — Auditoria & Fronteira`,
+          `- **Tarefa:** ${taskLabel}`,
+          `- **Classificação:** ${res.badge}`,
+          `- **Pilar PMI®:** ${radarState.pillar}`,
+          `- **Resumo:** ${res.desc}`,
+          ``,
+          res.travas.length
+            ? `### Travas disparadas\n${res.travas.map((t) => `- ${t}`).join("\n")}`
+            : `### Travas disparadas\n- Nenhuma trava restritiva disparada.`,
+          ``,
+          `### Checklist mínimo (${radarState.pillar})`,
+          ...steps.map((s) => `- [ ] ${s}`),
+          ``,
+          `### Critério de piloto e revisão`,
+          `${res.maturity}`,
+          ``,
+          `_Responsabilidade final: decisão e revisão permanecem com a pessoa gestora. Gerado localmente em Auditoria & Fronteira._`
+        ];
+
+        copyText(lines.join("\n"), document.getElementById("md-copy-feedback"));
+      });
+
+      renderRadarForm();
+      updateRadarResult();
+    })();
+  </script>
+</body>
+</html>
