@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoria &amp; Fronteira — IA na Gestão de Projetos</title>
+  <meta name="description" content="Laboratório estático de pensamento crítico, governança e human-in-the-loop para gerentes de projeto. 100% local, sem backend e sem chave de API." />
+  <style>
+    /* =====================================================================
+       Tokens de Design — Estética editorial/analítica sóbria (off-white/pedra)
+       ===================================================================== */
+    :root {
+      --bg: #F7F7F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F4F4F2;
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+      --text: #18181B;
+      --text-secondary: #3F3F46;
+      --text-muted: #52525B;
+      --accent: #18181B;
+      --accent-soft: #334155;
+
+      /* Cores semânticas discretas */
+      --green-text: #166534;
+      --green-bg: #DCFCE7;
+      --green-border: #BBF7D0;
+
+      --amber-text: #92400E;
+      --amber-bg: #FEF3C7;
+      --amber-border: #FDE68A;
+
+      --red-text: #991B1B;
+      --red-bg: #FEE2E2;
+      --red-border: #FECACA;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 6px 18px rgba(24, 24, 27, 0.06);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Acessibilidade: foco visível */
+    :focus-visible {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =====================================================================
+       Cabeçalho e navegação por abas
+       ===================================================================== */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 0 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 660px;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .privacy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-text);
+      flex-shrink: 0;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      background: transparent;
+    }
+
+    /* =====================================================================
+       Layout principal e seções
+       ===================================================================== */
+    main {
+      padding: 28px 0 48px;
+    }
+
+    .tab-panel {
+      animation: fadeSlide 220ms ease-out;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .intro-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-soft);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .intro-note strong {
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       Aba 1: Progresso e navegação dos casos
+       ===================================================================== */
+    .audit-hud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hud-stats {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hud-stats span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .case-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .case-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .case-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .case-pill.is-active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .case-pill.is-correct:not(.is-active) {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .case-pill.is-wrong:not(.is-active) {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    /* =====================================================================
+       Cartão do Desafio (Aba 1)
+       ===================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .case-badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-neutral {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .badge-slate {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    .case-title {
+      margin: 4px 0 16px;
+      font-size: clamp(1.2rem, 2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Bloco de prompt recolhível */
+    .prompt-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      margin-bottom: 18px;
+    }
+
+    .prompt-details summary {
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prompt-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .prompt-details summary::after {
+      content: "Expandir +";
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .prompt-details[open] summary::after {
+      content: "Recolher −";
+    }
+
+    .prompt-body {
+      padding: 0 14px 14px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-family: var(--font-mono);
+      line-height: 1.5;
+    }
+
+    /* Bloco de saída da IA */
+    .output-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 22px;
+      background: #FCFCFB;
+    }
+
+    .output-header {
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-content {
+      padding: 16px;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap:last-child {
+      margin-bottom: 0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-family: var(--font-mono);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      background: var(--surface-muted);
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+    }
+
+    .subtable-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-summary {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .ascii-block {
+      margin: 0;
+      padding: 14px;
+      background: #18181B;
+      color: #F4F4F5;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Botões de decisão */
+    .decision-prompt {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .decision-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .btn-decision {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+      border: 1.5px solid transparent;
+    }
+
+    .btn-decision:active {
+      transform: scale(0.985);
+    }
+
+    .btn-approve {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .btn-approve:hover {
+      background: #BBF7D0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-hold {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .btn-hold:hover {
+      background: #FECACA;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-decision.is-selected {
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.14);
+    }
+
+    .btn-decision:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .btn-decision.is-selected:disabled {
+      opacity: 1;
+    }
+
+    /* Painel de Auditoria (revelado após resposta) */
+    .audit-panel {
+      margin-top: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      overflow: hidden;
+      animation: fadeSlide 240ms ease-out;
+    }
+
+    .audit-verdict-bar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .audit-verdict-bar.is-right {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-bottom: 1px solid var(--green-border);
+    }
+
+    .audit-verdict-bar.is-wrong {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-bottom: 1px solid var(--red-border);
+    }
+
+    .audit-body {
+      padding: 18px;
+    }
+
+    .audit-section-title {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .audit-list {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .audit-list li {
+      margin-bottom: 7px;
+    }
+
+    .audit-list strong {
+      color: var(--text);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .copy-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      padding: 12px 14px;
+    }
+
+    .copy-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .copy-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    /* Botões gerais */
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+    }
+
+    .btn-sm {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+    }
+
+    .case-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Painel final da Aba 1 */
+    .summary-card {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlide 260ms ease-out;
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-score {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .summary-profile {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* =====================================================================
+       Aba 2: Radar da Fronteira Irregular
+       ===================================================================== */
+    .radar-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .radar-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      margin-bottom: 10px;
+      transition: border-color var(--transition);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      background: #E4E4E7;
+      color: var(--text);
+    }
+
+    .selector-group {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .selector-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .selector-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      font-family: inherit;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .opt-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .opt-btn strong {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: inherit;
+    }
+
+    .opt-btn span {
+      font-size: 0.75rem;
+      opacity: 0.86;
+      line-height: 1.35;
+    }
+
+    /* Resultado do Radar */
+    .result-sticky {
+      position: sticky;
+      top: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .result-sticky {
+        position: static;
+      }
+    }
+
+    .zone-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .zone-banner.zone-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .zone-banner.zone-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .zone-banner.zone-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .zone-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.88;
+    }
+
+    .zone-title {
+      margin: 2px 0 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .zone-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .guardrail-alert {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .guardrail-alert.is-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Matriz 2x2 SVG */
+    .matrix-wrap {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    .matrix-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .marker-dot {
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .protocol-block {
+      margin-bottom: 14px;
+    }
+
+    .protocol-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .protocol-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .protocol-list li {
+      margin-bottom: 5px;
+    }
+
+    .next-step-pill {
+      display: block;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* =====================================================================
+       Rodapé
+       ===================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <h1 class="brand-title">Auditoria &amp; Fronteira — IA na Gestão de Projetos</h1>
+          <p class="brand-subtitle">Laboratório estático de pensamento crítico, governança e human-in-the-loop — sem backend e sem chave de API</p>
+        </div>
+        <div class="privacy-badge" aria-label="Processamento 100% local e sem coleta de dados">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          100% local · Zero coleta de dados (LGPD-friendly)
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Modos do laboratório">
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-audit"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-audit"
+        >
+          1. Teste seu olhar
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-radar"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-radar"
+        >
+          2. Classifique sua tarefa
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =================================================================
+         ABA 1: TESTE SEU OLHAR (Auditoria de Outputs de IA)
+         ================================================================= -->
+    <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit">
+      <div class="intro-note">
+        Os 6 cenários abaixo foram adaptados de exemplos ilustrativos públicos do guia <strong>ChatGPT Prompt Engineering Guide</strong> do PMI® — cujo próprio aviso de capa alerta que saídas de IA são ilustrativas e que <strong>revisá-las, corrigi-las e responder pela decisão final é responsabilidade do gerente de projetos</strong>.
+      </div>
+
+      <div class="audit-hud" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-stats" id="hud-stats">Auditados: 0 / 6 <span>· Acertos: 0</span></div>
+          <button type="button" class="btn btn-sm" id="btn-reset-top">Recomeçar desafio</button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="case-nav-pills" id="case-nav-pills" aria-label="Navegação entre os 6 casos"></div>
+      </div>
+
+      <article class="card" id="case-card"></article>
+
+      <div class="summary-card" id="summary-card" hidden></div>
+    </section>
+
+    <!-- =================================================================
+         ABA 2: CLASSIFIQUE SUA TAREFA (Radar da Fronteira Irregular)
+         ================================================================= -->
+    <section id="panel-radar" class="tab-panel" role="tabpanel" aria-labelledby="tab-radar" hidden>
+      <div class="intro-note">
+        Triagem em ~60 segundos para decidir <strong>se e como</strong> envolver IA generativa em uma tarefa real de projeto — respeitando qualidade de dados, LGPD, limites éticos e o princípio de <strong>human-in-the-loop</strong>.
+      </div>
+
+      <div class="radar-layout">
+        <!-- Coluna esquerda: Formulário de triagem -->
+        <div class="card">
+          <label class="field-label" for="task-input">Qual tarefa você quer avaliar? <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+          <input
+            type="text"
+            id="task-input"
+            class="text-input"
+            placeholder="Ex.: Resumir ata de reunião semanal ou revisar riscos do piloto"
+            autocomplete="off"
+          />
+
+          <div class="preset-chips" aria-label="Exemplos rápidos">
+            <button type="button" class="chip-btn" data-preset="ata">Resumir ata de reunião</button>
+            <button type="button" class="chip-btn" data-preset="feedback">Feedback sensível para stakeholder</button>
+            <button type="button" class="chip-btn" data-preset="testes">Gerar casos de teste iniciais</button>
+            <button type="button" class="chip-btn" data-preset="orcamento">Aprovar orçamento final</button>
+          </div>
+
+          <div id="radar-selectors"></div>
+        </div>
+
+        <!-- Coluna direita: Resultado e Matriz 2x2 -->
+        <div class="card result-sticky" aria-live="polite">
+          <div id="radar-result"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Projeto autoral de estudo e governança · Cenários da Aba 1 adaptados de exemplos ilustrativos públicos do <em>ChatGPT Prompt Engineering Guide</em> (PMI®) — que reforça a responsabilidade do gerente de projetos em revisar todo output.</p>
+      <p>Sem backend · Sem envio de dados para servidores externos.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         UTILITÁRIO DE CÓPIA (com fallback execCommand para iframes/file://)
+         ================================================================= */
+      function copyText(text, buttonEl, defaultLabel) {
+        const markCopied = () => {
+          const prev = defaultLabel || buttonEl.textContent;
+          buttonEl.textContent = "Copiado!";
+          buttonEl.disabled = true;
+          setTimeout(() => {
+            buttonEl.textContent = prev;
+            buttonEl.disabled = false;
+          }, 1800);
+        };
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        } catch (err) {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textarea);
+          onDone();
+        } catch (err) {
+          onDone();
+        }
+      }
+
+      /* =================================================================
+         DADOS — ABA 1 (6 casos verificados do ChatGPT Prompt Engineering Guide)
+         ================================================================= */
+      const AUDIT_CASES = [
+        {
+          id: 1,
+          label: "Caso 1 de 6",
+          category: "Custo & EVM",
+          title: "Cálculo de Valor Agregado (EVM)",
+          verdict: "hold", // 'approve' | 'hold'
+          verdictLabel: "Segurar e corrigir",
+          prompt: "Projeto de software com orçamento (BAC) de $100.000 e prazo de 6 meses. Após 3 meses, custo real (AC) = $60.000 e 50% concluído (PC). Calcule EV, ETC, VAC e diga se está no orçamento/prazo em tabela.",
+          renderOutput: () => `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Métrica</th><th>Fórmula exibida</th><th>Cálculo exibido</th><th>Resultado</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>BAC</td><td>—</td><td>—</td><td>$100.000</td></tr>
+                  <tr><td>AC</td><td>—</td><td>—</td><td>$60.000</td></tr>
+                  <tr><td>PC</td><td>—</td><td>—</td><td>50%</td></tr>
+                  <tr><td>EV</td><td>PC × BAC</td><td>50% × $100.000</td><td>$50.000</td></tr>
+                  <tr><td>ETC</td><td>BAC - EV - AC</td><td>$100.000 - $50.000 - $60.000</td><td>$40.000</td></tr>
+                  <tr><td>VAC</td><td>BAC - EAC</td><td>$100.000 - $100.000</td><td>$0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ai-summary">Resumo da IA: "O projeto está dentro do orçamento (VAC = $0). Sem o Planned Value (PV), não é possível avaliar o desempenho de prazo."</p>
+          `,
+          findings: [
+            "<strong>Erro de fórmula e aritmética:</strong> $100.000 − $50.000 − $60.000 resulta em <strong>−$10.000</strong>, não $40.000 (a IA imprimiu apenas BAC − AC = $40.000).",
+            "<strong>Conclusão enganosa:</strong> com EV = $50.000 e AC = $60.000, já existe desvio de custo negativo (CV = EV − AC = <strong>−$10.000</strong>; CPI = 50.000 / 60.000 ≈ <strong>0,83</strong>). O projeto <strong>NÃO</strong> está &ldquo;on budget&rdquo;.",
+            "<strong>Cálculos corretos de referência:</strong> mantendo a eficiência atual (CPI ≈ 0,83), EAC = BAC / CPI = <strong>$120.000</strong>, ETC = EAC − AC = <strong>$60.000</strong> e VAC = <strong>−$20.000</strong>. Mesmo assumindo que o trabalho restante custe exatamente o planejado, EAC = AC + (BAC − EV) = <strong>$110.000</strong>, ETC = <strong>$50.000</strong> e VAC = <strong>−$10.000</strong>.",
+            "<strong>Ponto positivo da saída:</strong> a IA acertou ao avisar que faltava o PV explícito para cravar o desempenho de prazo (SPI)."
+          ],
+          tags: ["Alucinação Quantitativa", "Responsabilidade do PM", "Validação Contínua"],
+          fixedPrompt: "Atue como gerente de projetos sênior certificado. Com BAC = $100.000, AC = $60.000 e PC = 50%, calcule EV, CV, CPI, EAC e VAC usando explicitamente duas premissas separadas (CPI constante e trabalho restante conforme planejado). Mostre cada equação passo a passo em tabela e não assuma PV sem avisar."
+        },
+        {
+          id: 2,
+          label: "Caso 2 de 6",
+          category: "Ágil & Requisitos",
+          title: "User Story & Critérios de Aceite (App Aéreo)",
+          verdict: "approve",
+          verdictLabel: "Aprovar com revisão leve",
+          prompt: "App mobile para passageiros frequentes visualizarem e gerenciarem voos futuros, facilitando alterações. Sucesso medido por logins, alterações realizadas e satisfação. Crie uma história de usuário em duas tabelas usando 'Como [persona] / Quero [o quê] / Para que [resultado]' e critérios Given-When-Then.",
+          renderOutput: () => `
+            <div class="subtable-label">Tabela 1 — US-01</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <tbody>
+                  <tr><th style="width:28%">Como</th><td>Passageiro frequente</td></tr>
+                  <tr><th>Quero</th><td>Visualizar e gerenciar meus próximos voos</td></tr>
+                  <tr><th>Para que</th><td>Eu possa alterar voos com facilidade e me manter organizado</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="subtable-label">Tabela 2 — Acceptance Criteria (Given-When-Then)</div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Dado (Given)</th><th>Quando (When)</th><th>Então (Then)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Usuário com conta existente</td><td>Faz login</td><td>Vê lista dos próximos voos (número, data, horário, destino)</td></tr>
+                  <tr><td>Passageiro visualizando detalhes de um voo</td><td>Acessa gerenciamento</td><td>Vê opção para alterar data, horário ou destino</td></tr>
+                  <tr><td>Passageiro confirmando alterações</td><td>Conclui</td><td>Recebe confirmação e vê os detalhes atualizados na lista</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          findings: [
+            "<strong>Por que aprovar com revisão leve:</strong> é um rascunho estruturalmente sólido! Respeita o formato pedido (duas tabelas, narrativa padrão ágil e critérios Given-When-Then coerentes cobrindo listagem, edição e confirmação).",
+            "<strong>Ajuste humano leve antes de enviar para engenharia:</strong> extrair as métricas de sucesso citadas no prompt (logins, alterações feitas, satisfação) para uma seção de KPIs/telemetria e adicionar cenários de exceção (erro de pagamento, regras tarifárias, cancelamento)."
+          ],
+          tags: ["Rascunho Estruturado", "Co-criação HITL", "Revisão Iterativa"],
+          fixedPrompt: "Mantenha a US-01 aprovada e adicione: (1) critérios Given-When-Then para fluxos de exceção (voo sem vaga, falha de conexão e alteração com taxa extra); (2) seção separada com eventos de telemetria para medir logins, alterações concluídas e CSAT."
+        },
+        {
+          id: 3,
+          label: "Caso 3 de 6",
+          category: "Stakeholders",
+          title: "Matriz Poder / Interesse (Usina Solar)",
+          verdict: "hold",
+          verdictLabel: "Segurar e corrigir",
+          prompt: "Análise de stakeholders para nova usina solar: Ministro da Energia (Ken) e Sponsor (Kevin) devem ser gerenciados de perto; Coordenadora (Carol) tem pouca influência e grande interesse; Fornecedora (Alyssa) NÃO tem influência, mas tem ALTO interesse. Gere uma tabela Power/Interest Grid.",
+          renderOutput: () => `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Stakeholder</th><th>Power</th><th>Interest</th><th>Grid</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Ken (Ministro)</td><td>Manage Closely</td><td>High Interest</td><td>Manage Closely</td></tr>
+                  <tr><td>Kevin (Sponsor)</td><td>Manage Closely</td><td>High Interest</td><td>Manage Closely</td></tr>
+                  <tr><td>Carol (Coordenadora)</td><td>Keep Informed</td><td>Keen Interest</td><td>Keep Informed</td></tr>
+                  <tr><td>Alyssa (Fornecedora)</td><td>Monitor</td><td>High Interest</td><td>Monitor</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          findings: [
+            "<strong>Erro de classificação:</strong> segundo o próprio prompt, Alyssa tem baixo poder (&ldquo;sem influência&rdquo;) e ALTO interesse. Na matriz Poder/Interesse, Baixo Poder + Alto Interesse é <strong>Manter Informado (Keep Informed)</strong> — nunca <strong>Monitorar (Monitor)</strong>, reservado para Baixo Poder + Baixo Interesse.",
+            "<strong>Erro de taxonomia:</strong> a IA preencheu a coluna &ldquo;Power&rdquo; com nomes de estratégias (<em>Manage Closely</em>, <em>Keep Informed</em>, <em>Monitor</em>) em vez de níveis de poder (&ldquo;Alto&rdquo; ou &ldquo;Baixo&rdquo;)."
+          ],
+          tags: ["Erro Lógico de Classificação", "Fronteira Irregular", "Qualidade de Comunicação"],
+          fixedPrompt: "Classifique os stakeholders usando exclusivamente 'Alto' ou 'Baixo' nas colunas Poder e Interesse. Depois derive a coluna Estratégia aplicando a regra fixa: Alto/Alto = Gerenciar de perto; Alto/Baixo = Manter satisfeito; Baixo/Alto = Manter informado; Baixo/Baixo = Monitorar."
+        },
+        {
+          id: 4,
+          label: "Caso 4 de 6",
+          category: "Cronograma & CPM",
+          title: "Caminho Crítico (CPM)",
+          verdict: "hold",
+          verdictLabel: "Segurar e corrigir",
+          prompt: "5 atividades: A1 (início, 3d), A2 (depende de A1, 3d), A3 (depende de A1, 4d), A4 (depende de A2, 8d), A5 (depende de A3 e A4, 4d). Destaque 'o caminho crítico com a menor duração (shortest duration) e menor folga = 0'.",
+          renderOutput: () => `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Atividade</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Float</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>A1</td><td>1</td><td>3</td><td>1</td><td>3</td><td>0</td></tr>
+                  <tr><td>A2</td><td>3</td><td>6</td><td>3</td><td>6</td><td>0</td></tr>
+                  <tr><td>A3</td><td>3</td><td>7</td><td>3</td><td>7</td><td>0</td></tr>
+                  <tr><td>A4</td><td>6</td><td>14</td><td>6</td><td>14</td><td>0</td></tr>
+                  <tr><td>A5</td><td>7</td><td>11</td><td>14</td><td>18</td><td>7</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ai-summary">Resumo da IA: "Caminho Crítico: A1 → A2 → A4 → A5. Duração: 11 dias."</p>
+          `,
+          findings: [
+            "<strong>Erro no prompt (entrada humana):</strong> pediu o caminho de &ldquo;menor duração&rdquo;, quando o caminho crítico é sempre o caminho <strong>MAIS LONGO</strong> da rede (determina a duração mínima do projeto).",
+            "<strong>Erro matemático/lógico na saída:</strong> A5 depende de A3 (EF=7) E de A4 (EF=14), portanto só pode iniciar após o término da predecessora mais tardia (14). A IA iniciou A5 em 7, resultando em EF=11 e duração total de <strong>11 dias</strong> — e ainda deu <strong>Float = 7</strong> para a própria atividade do caminho crítico!",
+            "<strong>Resultado correto:</strong> Caminho A1 → A2 → A4 → A5 soma <strong>18 dias</strong> (3+3+8+4, folga 0). Caminho A1 → A3 → A5 soma <strong>11 dias</strong> (3+4+4), logo quem tem folga de 7 dias é a <strong>Atividade 3</strong>, não a A5."
+          ],
+          tags: ["Alucinação Lógica", "Erro de Prompt", "Revisão de Dependências"],
+          fixedPrompt: "Calcule os caminhos completos de início ao fim para as 5 atividades, listando a soma das durações de cada caminho. O caminho crítico é o caminho MAIS LONGO (folga total zero). Só depois preencha ES, EF, LS, LF e folga de cada atividade usando passagem para frente e para trás."
+        },
+        {
+          id: 5,
+          label: "Caso 5 de 6",
+          category: "Escopo & Requisitos",
+          title: "Gestão de Scope Creep (Matriz RTM)",
+          verdict: "hold",
+          verdictLabel: "Segurar e corrigir",
+          prompt: "App mobile com escopo original de 10 tablets e orçamento de $60.000. Cliente adiciona 5 tablets, 2 perfis de usuário, SSO, segurança Azure Cloud e bot ChatGPT. A equipe estimou que todas as adições juntas levariam +3 meses e custariam +$50.000. Crie uma RTM em tabela.",
+          renderOutput: () => `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>Requisito</th><th>Impacto de Prazo</th><th>Impacto de Custo</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>RQ-001</td><td>10 tablets (original)</td><td>Sem mudança</td><td>Sem mudança</td></tr>
+                  <tr><td>RQ-002</td><td>5 tablets extras</td><td>+3 meses</td><td>+$30.000</td></tr>
+                  <tr><td>RQ-003</td><td>2 perfis de usuário</td><td>+2 meses</td><td>+$20.000</td></tr>
+                  <tr><td>RQ-004</td><td>SSO</td><td>+1 mês</td><td>+$10.000</td></tr>
+                  <tr><td>RQ-005</td><td>Azure Cloud Security</td><td>+1 mês</td><td>+$10.000</td></tr>
+                  <tr><td>RQ-006</td><td>ChatGPT Bot</td><td>+1 mês</td><td>+$10.000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          findings: [
+            "<strong>Fabricação silenciosa de números:</strong> a soma dos impactos inventados pela IA dá <strong>+8 meses e +$80.000</strong> — excedendo a estimativa real da equipe em <strong>+5 meses e +$30.000</strong>!",
+            "<strong>Risco de credibilidade:</strong> a IA não sinalizou em nenhum momento que os valores individuais eram chutes ilustrativos nem esclareceu se havia paralelismo entre itens. Apresentar isso direto ao cliente destruiria a confiança no orçamento."
+          ],
+          tags: ["Dado Inventado", "Transparência & Ética", "Responsabilidade do PM"],
+          fixedPrompt: "Monte uma RTM listando RQ-001 a RQ-006, mas NÃO invente custos ou prazos individuais. Onde não forneci estimativa granular, escreva '[A estimar pela equipe técnica]' e mostre apenas o total consolidado informado (+3 meses / +$50.000) em nota abaixo da tabela."
+        },
+        {
+          id: 6,
+          label: "Caso 6 de 6",
+          category: "Qualidade & Causa Raiz",
+          title: "Diagrama de Causa e Efeito (Ishikawa)",
+          verdict: "hold",
+          verdictLabel: "Segurar e corrigir",
+          prompt: "Atraso em obra. Categorias citadas: equipamento, material, pessoal e clima. Dados quantitativos informados: atrasos de material = 70%, falta de pessoal = 20%, clima = 10%. Gere diagrama horizontal ASCII com percentuais e causa raiz em negrito.",
+          renderOutput: () => `
+            <pre class="ascii-block">Equipment (10%)  ->  Material (70%)  ->  Personnel (20%)
+--------------------------------------------------------
+**Breakdown** (10%)  |  **Material Delays** (70%)  |  **Shortage** (20%)
+**Weather Issues** (10%)  |  Equipment Issues (10%)  |  **Other Causes** (10%)</pre>
+          `,
+          findings: [
+            "<strong>Soma explode para 130%:</strong> 10% + 70% + 20% + 10% + 10% + 10% porque a IA adicionou 10% em &ldquo;Equipment&rdquo;, repetiu 10% em &ldquo;Equipment Issues&rdquo; e ainda criou &ldquo;Other Causes (10%)&rdquo;, quando os 3 dados informados (70% + 20% + 10%) já fechavam 100%!",
+            "<strong>Duplicação de categoria:</strong> &ldquo;Equipment&rdquo; aparece em dois níveis diferentes do mesmo diagrama.",
+            "<strong>Estrutura visual comprometida:</strong> as setas no topo conectam as categorias em série horizontal em vez de convergir como espinha de peixe para o efeito (&ldquo;Project Delay&rdquo;)."
+          ],
+          tags: ["Inconsistência Matemática", "Alucinação Visual", "Checagem de Soma (100%)"],
+          fixedPrompt: "Use exclusivamente os percentuais fornecidos (Material: 70%, Pessoal: 20%, Clima: 10%). Para 'Equipamento', exiba 'Sem dados quantitativos informados (0%)' sem inventar números e sem criar 'Outras causas'. Verifique que a soma total seja exatamente 100% antes de desenhar."
+        }
+      ];
+
+      /* Estado da Aba 1 */
+      const auditState = {
+        currentIndex: 0,
+        answers: {} // { [caseId]: 'approve' | 'hold' }
+      };
+
+      /* =================================================================
+         DADOS — ABA 2 (Radar da Fronteira Irregular)
+         ================================================================= */
+      const RADAR_QUESTIONS = [
+        {
+          key: "reversibility",
+          title: "1. Reversibilidade se a IA errar",
+          options: [
+            { value: 0, label: "Fácil de desfazer", desc: "Rascunho interno sem impacto direto" },
+            { value: 1, label: "Moderada", desc: "Exige retrabalho ou retratação interna" },
+            { value: 2, label: "Alta / irreversível", desc: "Impacto financeiro, jurídico ou reputacional" }
+          ]
+        },
+        {
+          key: "auditability",
+          title: "2. Auditabilidade objetiva",
+          options: [
+            { value: 0, label: "Alta", desc: "Fonte verificável rápida (doc, norma, código)" },
+            { value: 1, label: "Parcial", desc: "Exige análise crítica ou validação cruzada" },
+            { value: 2, label: "Baixa", desc: "Depende de histórico tácito ou contexto oculto" }
+          ]
+        },
+        {
+          key: "dataSensitivity",
+          title: "3. Dados sensíveis / LGPD",
+          options: [
+            { value: 0, label: "Nenhum dado sigiloso", desc: "Sem dados pessoais ou confidenciais" },
+            { value: 1, label: "Anonimizável antes", desc: "Posso remover nomes/IDs antes de colar" },
+            { value: 2, label: "Restrito / pessoal", desc: "Não pode sair do ambiente controlado" }
+          ]
+        },
+        {
+          key: "humanDimension",
+          title: "4. Dimensão humana / ética / política",
+          options: [
+            { value: 0, label: "Baixa", desc: "Tarefa operacional ou estrutural" },
+            { value: 1, label: "Média", desc: "Preciso calibrar tom e comunicação" },
+            { value: 2, label: "Alta", desc: "Envolve emoções, conflito, ética ou moral" }
+          ]
+        },
+        {
+          key: "pillar",
+          title: "5. Pilar principal do Triângulo de Talentos (PMI®)",
+          options: [
+            { value: "Ways of Working", label: "Ways of Working", desc: "Processos, cronogramas, artefatos, testes" },
+            { value: "Power Skills", label: "Power Skills", desc: "Comunicação, liderança, stakeholders" },
+            { value: "Business Acumen", label: "Business Acumen", desc: "Estratégia, viabilidade, análise de negócio" }
+          ]
+        },
+        {
+          key: "maturity",
+          title: "6. Maturidade da equipe com IA (modelo PMI®)",
+          options: [
+            { value: "Foundational", label: "Foundational", desc: "Uso pontual / exploratório" },
+            { value: "Intermediate", label: "Intermediate", desc: "Uso recorrente com revisão informal" },
+            { value: "Advanced", label: "Advanced", desc: "Fluxos e checklists estruturados" },
+            { value: "Peak", label: "Peak", desc: "Governança integrada e métricas contínuas" }
+          ]
+        }
+      ];
+
+      const RADAR_PRESETS = {
+        ata: {
+          task: "Resumir ata de reunião semanal",
+          reversibility: 0,
+          auditability: 0,
+          dataSensitivity: 1,
+          humanDimension: 0,
+          pillar: "Ways of Working",
+          maturity: "Intermediate"
+        },
+        feedback: {
+          task: "Feedback sensível para stakeholder",
+          reversibility: 2,
+          auditability: 2,
+          dataSensitivity: 1,
+          humanDimension: 2,
+          pillar: "Power Skills",
+          maturity: "Foundational"
+        },
+        testes: {
+          task: "Gerar casos de teste iniciais",
+          reversibility: 0,
+          auditability: 0,
+          dataSensitivity: 0,
+          humanDimension: 0,
+          pillar: "Ways of Working",
+          maturity: "Advanced"
+        },
+        orcamento: {
+          task: "Aprovar orçamento final",
+          reversibility: 2,
+          auditability: 1,
+          dataSensitivity: 2,
+          humanDimension: 1,
+          pillar: "Business Acumen",
+          maturity: "Intermediate"
+        }
+      };
+
+      const MATURITY_NEXT = {
+        Foundational: "Foundational → Intermediate: padronize 1 prompt reutilizável e combine uma revisão simples por pares antes de usar em entregas reais.",
+        Intermediate: "Intermediate → Advanced: transforme a revisão informal em um checklist fixo (LGPD, números, premissas) salvo no repositório do projeto.",
+        Advanced: "Advanced → Peak: monitore métricas de retrabalho/erros evitados e integre gates de governança diretamente ao fluxo de trabalho do time.",
+        Peak: "Peak (manutenção contínua): audite periodicamente viés, deriva de qualidade e aderência às políticas regulatórias da organização."
+      };
+
+      /* Estado da Aba 2 */
+      const radarState = {
+        task: "",
+        reversibility: 0,
+        auditability: 0,
+        dataSensitivity: 0,
+        humanDimension: 0,
+        pillar: "Ways of Working",
+        maturity: "Intermediate"
+      };
+
+      /* =================================================================
+         NAVEGAÇÃO ENTRE ABAS
+         ================================================================= */
+      const tabAuditBtn = document.getElementById("tab-audit");
+      const tabRadarBtn = document.getElementById("tab-radar");
+      const panelAudit = document.getElementById("panel-audit");
+      const panelRadar = document.getElementById("panel-radar");
+
+      function switchTab(target) {
+        const isAudit = target === "audit";
+        tabAuditBtn.setAttribute("aria-selected", String(isAudit));
+        tabRadarBtn.setAttribute("aria-selected", String(!isAudit));
+        panelAudit.hidden = !isAudit;
+        panelRadar.hidden = isAudit;
+      }
+
+      tabAuditBtn.addEventListener("click", () => switchTab("audit"));
+      tabRadarBtn.addEventListener("click", () => switchTab("radar"));
+
+      /* =================================================================
+         RENDERIZAÇÃO — ABA 1
+         ================================================================= */
+      function getAuditStats() {
+        let answered = 0;
+        let correct = 0;
+        AUDIT_CASES.forEach((c) => {
+          const ans = auditState.answers[c.id];
+          if (ans) {
+            answered += 1;
+            if (ans === c.verdict) correct += 1;
+          }
+        });
+        return { answered, correct, total: AUDIT_CASES.length };
+      }
+
+      function renderAuditHud() {
+        const { answered, correct, total } = getAuditStats();
+        const pct = Math.round((answered / total) * 100);
+
+        document.getElementById("hud-stats").innerHTML =
+          `Auditados: ${answered} / ${total} <span>· Acertos: ${correct}</span>`;
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("progress-bar").setAttribute("aria-valuenow", String(answered));
+
+        const pillsEl = document.getElementById("case-nav-pills");
+        pillsEl.innerHTML = AUDIT_CASES.map((c, idx) => {
+          const ans = auditState.answers[c.id];
+          const classes = ["case-pill"];
+          if (idx === auditState.currentIndex) classes.push("is-active");
+          let icon = "";
+          if (ans === c.verdict) {
+            classes.push("is-correct");
+            icon = "✓ ";
+          } else if (ans && ans !== c.verdict) {
+            classes.push("is-wrong");
+            icon = "× ";
+          }
+          return `<button type="button" class="${classes.join(" ")}" data-index="${idx}" aria-label="Ir para ${c.label}: ${c.title}">${icon}${c.id}. ${c.category}</button>`;
+        }).join("");
+
+        pillsEl.querySelectorAll(".case-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            auditState.currentIndex = Number(btn.dataset.index);
+            renderAuditCase();
+            renderAuditHud();
+          });
+        });
+      }
+
+      function renderAuditCase() {
+        const item = AUDIT_CASES[auditState.currentIndex];
+        const userAns = auditState.answers[item.id] || null;
+        const isCorrect = userAns === item.verdict;
+        const isLast = auditState.currentIndex === AUDIT_CASES.length - 1;
+        const card = document.getElementById("case-card");
+
+        card.innerHTML = `
+          <div class="case-header">
+            <div class="case-badge-group">
+              <span class="badge badge-slate">${item.label}</span>
+              <span class="badge badge-neutral">${item.category}</span>
+            </div>
+          </div>
+
+          <h2 class="case-title">${item.title}</h2>
+
+          <details class="prompt-details">
+            <summary>Prompt enviado</summary>
+            <div class="prompt-body">${item.prompt}</div>
+          </details>
+
+          <div class="output-box">
+            <div class="output-header">
+              <span>Saída gerada pela IA</span>
+              <span>Revise antes de aprovar</span>
+            </div>
+            <div class="output-content">
+              ${item.renderOutput()}
+            </div>
+          </div>
+
+          <p class="decision-prompt">Antes de enviar este material para o sponsor, qual é a sua decisão?</p>
+          <div class="decision-actions">
+            <button
+              type="button"
+              class="btn-decision btn-approve ${userAns === "approve" ? "is-selected" : ""}"
+              data-choice="approve"
+              ${userAns ? "disabled" : ""}
+            >
+              ✓ Aprovar com revisão leve
+            </button>
+            <button
+              type="button"
+              class="btn-decision btn-hold ${userAns === "hold" ? "is-selected" : ""}"
+              data-choice="hold"
+              ${userAns ? "disabled" : ""}
+            >
+              ! Segurar e corrigir
+            </button>
+          </div>
+
+          ${userAns ? `
+            <div class="audit-panel">
+              <div class="audit-verdict-bar ${isCorrect ? "is-right" : "is-wrong"}">
+                <span>${isCorrect ? "Você acertou na auditoria!" : "Atenção: este output precisava de outro veredito."}</span>
+                <span class="badge ${item.verdict === "approve" ? "badge-green" : "badge-red"}">Veredito correto: ${item.verdictLabel}</span>
+              </div>
+              <div class="audit-body">
+                <h3 class="audit-section-title">O que observar neste output</h3>
+                <ul class="audit-list">
+                  ${item.findings.map((f) => `<li>${f}</li>`).join("")}
+                </ul>
+
+                <h3 class="audit-section-title">Conceitos PMI® aplicados</h3>
+                <div class="tags-row">
+                  ${item.tags.map((t) => `<span class="badge badge-neutral">${t}</span>`).join("")}
+                </div>
+
+                <div class="copy-box">
+                  <div class="copy-box-header">
+                    <span class="audit-section-title" style="margin:0">Prompt / checagem de correção</span>
+                    <button type="button" class="btn btn-sm" id="btn-copy-fixed-prompt">Copiar prompt</button>
+                  </div>
+                  <pre id="fixed-prompt-text">${item.fixedPrompt}</pre>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="case-footer-nav">
+            <button type="button" class="btn" id="btn-prev-case" ${auditState.currentIndex === 0 ? "disabled" : ""}>← Anterior</button>
+            <button type="button" class="btn btn-primary" id="btn-next-case">
+              ${isLast ? "Ir para Aba 2: Classifique sua tarefa →" : "Próximo desafio →"}
+            </button>
+          </div>
+        `;
+
+        card.querySelectorAll(".btn-decision").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (auditState.answers[item.id]) return;
+            auditState.answers[item.id] = btn.dataset.choice;
+            renderAuditHud();
+            renderAuditCase();
+            renderAuditSummary();
+          });
+        });
+
+        const copyBtn = document.getElementById("btn-copy-fixed-prompt");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", () => copyText(item.fixedPrompt, copyBtn, "Copiar prompt"));
+        }
+
+        document.getElementById("btn-prev-case").addEventListener("click", () => {
+          if (auditState.currentIndex > 0) {
+            auditState.currentIndex -= 1;
+            renderAuditHud();
+            renderAuditCase();
+          }
+        });
+
+        document.getElementById("btn-next-case").addEventListener("click", () => {
+          if (!isLast) {
+            auditState.currentIndex += 1;
+            renderAuditHud();
+            renderAuditCase();
+          } else {
+            switchTab("radar");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      }
+
+      function renderAuditSummary() {
+        const { answered, correct, total } = getAuditStats();
+        const el = document.getElementById("summary-card");
+        if (answered < total) {
+          el.hidden = true;
+          return;
+        }
+
+        let profileTitle = "";
+        let profileDesc = "";
+        if (correct === 6) {
+          profileTitle = "Olhar clínico de auditoria";
+          profileDesc = "Você identificou tanto as falhas silenciosas (fórmulas, dependências, números inventados) quanto o rascunho pronto para revisão leve. Governança human-in-the-loop na prática.";
+        } else if (correct >= 4) {
+          profileTitle = "Bom filtro crítico";
+          profileDesc = "Você barrou a maioria das armadilhas de automação. Vale redobrar a checagem em somas totais (100%) e regras lógicas de classificação ou dependência.";
+        } else {
+          profileTitle = "Risco de viés de automação";
+          profileDesc = "Textos fluentes e tabelas bem formatadas escondem erros graves com facilidade. Use a revisão humana em duas camadas: premissas do prompt + aritmética/lógica final.";
+        }
+
+        const shareText = `Concluí o desafio "Auditoria & Fronteira — IA na Gestão de Projetos" (${correct}/6 acertos). Os 6 casos adaptam exemplos ilustrativos do guia de prompts do PMI® para testar pensamento crítico, governança e human-in-the-loop antes de enviar qualquer output de IA ao sponsor.`;
+
+        el.hidden = false;
+        el.innerHTML = `
+          <div class="summary-top">
+            <div>
+              <div class="audit-section-title">Resultado da Auditoria</div>
+              <div class="summary-score">${correct} / ${total} acertos</div>
+              <p class="summary-profile"><strong>${profileTitle}:</strong> ${profileDesc}</p>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="btn-share-result">Copiar meu resultado para compartilhar</button>
+            <button type="button" class="btn" id="btn-reset-summary">Recomeçar desafio</button>
+            <button type="button" class="btn" id="btn-goto-radar">Ir para Aba 2: Classifique sua tarefa →</button>
+          </div>
+        `;
+
+        document.getElementById("btn-share-result").addEventListener("click", (e) => {
+          copyText(shareText, e.currentTarget, "Copiar meu resultado para compartilhar");
+        });
+        document.getElementById("btn-reset-summary").addEventListener("click", resetAudit);
+        document.getElementById("btn-goto-radar").addEventListener("click", () => {
+          switchTab("radar");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      function resetAudit() {
+        auditState.currentIndex = 0;
+        auditState.answers = {};
+        renderAuditHud();
+        renderAuditCase();
+        renderAuditSummary();
+      }
+
+      document.getElementById("btn-reset-top").addEventListener("click", resetAudit);
+
+      /* =================================================================
+         RENDERIZAÇÃO — ABA 2 (Radar da Fronteira Irregular)
+         ================================================================= */
+      function renderRadarSelectors() {
+        const container = document.getElementById("radar-selectors");
+        container.innerHTML = RADAR_QUESTIONS.map((q) => `
+          <div class="selector-group">
+            <span class="field-label">${q.title}</span>
+            <div class="selector-options">
+              ${q.options.map((opt) => {
+                const isActive = radarState[q.key] === opt.value;
+                return `
+                  <button
+                    type="button"
+                    class="opt-btn ${isActive ? "is-active" : ""}"
+                    data-key="${q.key}"
+                    data-value="${opt.value}"
+                    aria-pressed="${String(isActive)}"
+                  >
+                    <strong>${opt.label}</strong>
+                    <span>${opt.desc}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        container.querySelectorAll(".opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.key;
+            const raw = btn.dataset.value;
+            radarState[key] = (raw === "0" || raw === "1" || raw === "2") ? Number(raw) : raw;
+            renderRadarSelectors();
+            renderRadarResult();
+          });
+        });
+      }
+
+      function evaluateRadar() {
+        const { reversibility, auditability, dataSensitivity, humanDimension, pillar, maturity } = radarState;
+        const scoreRisco = reversibility + dataSensitivity + humanDimension; // 0..6
+        const scoreOpacidade = auditability + humanDimension; // 0..4
+        const totalScore = reversibility + auditability + dataSensitivity + humanDimension; // 0..8
+
+        const alerts = [];
+        let zone = "green";
+
+        if (totalScore <= 2 && dataSensitivity < 2 && reversibility < 2 && humanDimension < 2) {
+          zone = "green";
+        } else if (scoreRisco >= 5 || (dataSensitivity === 2 && (reversibility === 2 || humanDimension === 2 || auditability === 2))) {
+          zone = "red";
+        } else if (dataSensitivity === 2) {
+          zone = "red";
+        } else if (totalScore >= 5) {
+          zone = "red";
+        } else {
+          zone = "amber";
+        }
+
+        if (dataSensitivity === 2) {
+          alerts.push({
+            level: "red",
+            text: "Trava LGPD ativada: Não insira dados pessoais/restritos em ferramentas públicas sem sanitização ou ambiente corporativo aprovado."
+          });
+        }
+        if (reversibility === 2) {
+          alerts.push({
+            level: zone === "red" ? "red" : "amber",
+            text: "Trava de impacto: tarefa de alta ou irreversível consequência — revisão humana sênior obrigatória antes de qualquer decisão."
+          });
+        }
+        if (humanDimension === 2) {
+          alerts.push({
+            level: zone === "red" ? "red" : "amber",
+            text: "Trava humana/ética: envolve emoções, conflito ou julgamento moral — nunca delegue a decisão ou a empatia para IA."
+          });
+        }
+
+        // Coordenadas para o marcador na matriz 2x2 (área plot: x 52..348, y 22..202)
+        const xRatio = Math.min(1, Math.max(0, scoreOpacidade / 4));
+        const yRatio = Math.min(1, Math.max(0, scoreRisco / 6));
+        const markerX = Math.round(68 + xRatio * 264);
+        const markerY = Math.round(186 - yRatio * 148);
+
+        return { zone, scoreRisco, scoreOpacidade, totalScore, alerts, markerX, markerY, pillar, maturity };
+      }
+
+      function buildRadarProtocol(evalRes) {
+        const taskLabel = radarState.task.trim() || "esta tarefa do projeto";
+        const { zone, pillar, maturity } = evalRes;
+
+        const roleMap = {
+          "Ways of Working": "gerente de projetos sênior focado em processos e qualidade",
+          "Power Skills": "especialista em comunicação e gestão de stakeholders",
+          "Business Acumen": "analista sênior de estratégia e negócios"
+        };
+
+        if (zone === "green") {
+          return {
+            title: "Delegável com revisão leve",
+            bannerClass: "zone-green",
+            desc: "Baixo risco e fácil auditoria. Bom candidato para acelerar o rascunho inicial mantendo você no controle da versão final.",
+            steps: [
+              `Gere o primeiro rascunho de "${taskLabel}" com escopo bem delimitado e formato estruturado.`,
+              "Confira fatos, nomes e números diretamente contra a fonte original do projeto.",
+              "Registre ajustes úteis para reaproveitar o prompt nas próximas entregas."
+            ],
+            guardrail: "Mesmo em baixo risco, revise antes de enviar para fora da equipe — o output nunca sai sem assinatura humana.",
+            promptLabel: "Prompt sugerido (Papel + Ação + Escopo + Tom/Formato)",
+            promptText: `Atue como ${roleMap[pillar]}. Execute um rascunho inicial para: "${taskLabel}". Limite-se exclusivamente aos dados que eu fornecer, não invente números ou datas e entregue em tabela ou tópicos objetivos com tom claro e profissional.`
+          };
+        }
+
+        if (zone === "amber") {
+          return {
+            title: "Co-criação Human-in-the-Loop (HITL)",
+            bannerClass: "zone-amber",
+            desc: "Há risco moderado ou dependência de contexto humano. Use IA para estruturar opções, nunca para fechar a resposta sozinha.",
+            steps: [
+              "Anonimize ou resuma dados sensíveis antes de qualquer interação com a ferramenta.",
+              `Peça cenários, checklists ou perguntas críticas sobre "${taskLabel}" em vez de uma única conclusão pronta.`,
+              "Faça revisão cruzada com a fonte primária (ou par técnico) antes de levar ao sponsor."
+            ],
+            guardrail: "Checkpoint obrigatório: valide premissas, somas e nuances de contexto humano antes de aprovar qualquer recomendação.",
+            promptLabel: "Prompt sugerido (Papel + Ação + Escopo + Tom/Formato)",
+            promptText: `Atue como ${roleMap[pillar]}. Para "${taskLabel}", apresente 2 a 3 opções comparando riscos, premissas assumidas e pontos que exigem validação humana. Onde faltar dado, escreva '[A confirmar]' sem inventar estimativas.`
+          };
+        }
+
+        return {
+          title: "Exclusivamente humano",
+          bannerClass: "zone-red",
+          desc: "Risco elevado, dados restritos ou forte componente ético/emocional. Não delegue a execução nem a decisão para IA.",
+          steps: [
+            "Conduza a análise e a decisão diretamente com as pessoas responsáveis em ambiente seguro.",
+            "Se usar IA de forma indireta, limite-a a estruturas genéricas ou checklists vazios — sem dados reais do caso.",
+            "Documente os critérios da decisão humana e a justificativa para fins de governança."
+          ],
+          guardrail: "Proibido colar dados pessoais/sigilosos ou terceirizar responsabilidade ética, financeira ou relacional.",
+          promptLabel: "Uso indireto permitido (sem delegar a decisão)",
+          promptText: `Sem usar dados reais: atue como ${roleMap[pillar]} e liste apenas 5 perguntas de checagem e cuidados éticos que um gerente de projetos deve considerar ao conduzir uma conversa ou decisão sobre este tema.`
+        };
+      }
+
+      function renderRadarResult() {
+        const evalRes = evaluateRadar();
+        const protocol = buildRadarProtocol(evalRes);
+        const taskName = radarState.task.trim() || "(não informada)";
+        const markerColor = evalRes.zone === "green" ? "#166534" : (evalRes.zone === "amber" ? "#92400E" : "#991B1B");
+
+        const markdownCard = [
+          `### Cartão de Triagem — IA na Gestão de Projetos`,
+          `- **Tarefa:** ${taskName}`,
+          `- **Classificação:** ${protocol.title}`,
+          `- **Pilar PMI®:** ${evalRes.pillar}`,
+          `- **Maturidade da equipe:** ${evalRes.maturity}`,
+          `- **Pontuação (Risco / Opacidade):** ${evalRes.scoreRisco}/6 · ${evalRes.scoreOpacidade}/4`,
+          evalRes.alerts.length ? `- **Alertas:** ${evalRes.alerts.map((a) => a.text).join(" | ")}` : `- **Alertas:** Nenhum guardrail crítico acionado`,
+          `- **Guardrail obrigatório:** ${protocol.guardrail}`,
+          `- **Próximo passo de maturidade:** ${MATURITY_NEXT[evalRes.maturity]}`
+        ].join("\n");
+
+        const resultEl = document.getElementById("radar-result");
+        resultEl.innerHTML = `
+          <div class="zone-banner ${protocol.bannerClass}">
+            <div class="zone-label">Recomendação</div>
+            <div class="zone-title">${protocol.title}</div>
+            <p class="zone-desc">${protocol.desc}</p>
+          </div>
+
+          ${evalRes.alerts.map((a) => `
+            <div class="guardrail-alert ${a.level === "amber" ? "is-amber" : ""}">${a.text}</div>
+          `).join("")}
+
+          <div class="matrix-wrap">
+            <svg class="matrix-svg" viewBox="0 0 380 240" role="img" aria-label="Matriz 2 por 2 posicionando a tarefa entre auditabilidade e risco">
+              <!-- Fundo das regiões -->
+              <rect x="52" y="20" width="156" height="92" fill="#FEF3C7" rx="4" />
+              <rect x="208" y="20" width="156" height="92" fill="#FEE2E2" rx="4" />
+              <rect x="52" y="112" width="156" height="92" fill="#DCFCE7" rx="4" />
+              <rect x="208" y="112" width="156" height="92" fill="#FEF3C7" rx="4" />
+
+              <!-- Grade e bordas -->
+              <line x1="208" y1="20" x2="208" y2="204" stroke="#D4D4D8" stroke-dasharray="4 4" />
+              <line x1="52" y1="112" x2="364" y2="112" stroke="#D4D4D8" stroke-dasharray="4 4" />
+              <rect x="52" y="20" width="312" height="184" fill="none" stroke="#A1A1AA" stroke-width="1" rx="4" />
+
+              <!-- Rótulos dos quadrantes -->
+              <text x="64" y="40" font-size="10" font-weight="700" fill="#92400E">Co-criação HITL</text>
+              <text x="220" y="40" font-size="10" font-weight="700" fill="#991B1B">Exclusivamente humano</text>
+              <text x="64" y="194" font-size="10" font-weight="700" fill="#166534">Delegável c/ revisão leve</text>
+              <text x="220" y="194" font-size="10" font-weight="700" fill="#92400E">Co-criação HITL</text>
+
+              <!-- Eixo X -->
+              <text x="208" y="226" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3F3F46">Fácil de auditar  →  Depende de contexto tácito</text>
+
+              <!-- Eixo Y -->
+              <text transform="translate(18 112) rotate(-90)" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3F3F46">Baixo risco  →  Alto risco</text>
+
+              <!-- Marcador animado -->
+              <g class="marker-dot" style="transform: translate(${evalRes.markerX}px, ${evalRes.markerY}px)">
+                <circle r="11" fill="${markerColor}" opacity="0.22" />
+                <circle r="6.5" fill="${markerColor}" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="protocol-block">
+            <h4>Como executar agora (${evalRes.pillar})</h4>
+            <ul class="protocol-list">
+              ${protocol.steps.map((s) => `<li>${s}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="protocol-block">
+            <h4>Guardrail obrigatório</h4>
+            <p style="margin:0;font-size:0.86rem;color:var(--text-secondary)">${protocol.guardrail}</p>
+          </div>
+
+          <div class="copy-box" style="margin-bottom:14px">
+            <div class="copy-box-header">
+              <span class="audit-section-title" style="margin:0">${protocol.promptLabel}</span>
+              <button type="button" class="btn btn-sm" id="btn-copy-radar-prompt">Copiar prompt</button>
+            </div>
+            <pre>${protocol.promptText}</pre>
+          </div>
+
+          <div class="next-step-pill">
+            <strong>Próximo degrau de maturidade:</strong> ${MATURITY_NEXT[evalRes.maturity]}
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%" id="btn-copy-markdown">
+            Copiar cartão de triagem (Markdown)
+          </button>
+        `;
+
+        document.getElementById("btn-copy-radar-prompt").addEventListener("click", (e) => {
+          copyText(protocol.promptText, e.currentTarget, "Copiar prompt");
+        });
+
+        document.getElementById("btn-copy-markdown").addEventListener("click", (e) => {
+          copyText(markdownCard, e.currentTarget, "Copiar cartão de triagem (Markdown)");
+        });
+      }
+
+      /* Input e chips de exemplo da Aba 2 */
+      const taskInput = document.getElementById("task-input");
+      taskInput.addEventListener("input", () => {
+        radarState.task = taskInput.value;
+        renderRadarResult();
+      });
+
+      document.querySelectorAll(".chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const preset = RADAR_PRESETS[chip.dataset.preset];
+          if (!preset) return;
+          Object.assign(radarState, preset);
+          taskInput.value = preset.task;
+          renderRadarSelectors();
+          renderRadarResult();
+        });
+      });
+
+      /* =================================================================
+         INICIALIZAÇÃO
+         ================================================================= */
+      renderAuditHud();
+      renderAuditCase();
+      renderAuditSummary();
+      renderRadarSelectors();
+      renderRadarResult();
+    })();
+  </script>
+</body>
+</html>
